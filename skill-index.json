@@ -62,8 +62,8 @@
       "name": "wechat-article-writer",
       "category": "沉淀经验，长成事业",
       "path": "wechat-article-writer",
-      "version": "2.0.0-candidate",
-      "maturity": "独立候选分支测试中；未随公开仓库发布，活动版仍为1.1.0",
+      "version": "2.0.0",
+      "maturity": "本机活动组合验收通过；尚未随公开仓库 Release 发布，市场效果待真实任务验证",
       "role": "以 orchestrated 或 standalone 模式完成公众号贴图短文／长文、大纲、局部改稿、标题兑现与发布前终审"
     },
     {
