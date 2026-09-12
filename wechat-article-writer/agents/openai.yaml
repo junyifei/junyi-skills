@@ -1,8 +1,7 @@
 interface:
-  display_name: "微信公众号长文协作"
-  short_description: "基于真实素材完成大纲、长文、多轮改稿与终审"
-  default_prompt: "Use $wechat-article-writer to help me plan, draft, revise, or review this WeChat Official Account article from authorized sources and samples."
+  display_name: "微信公众号文章协作"
+  short_description: "基于真实素材完成贴图短文或长文、改稿与终审"
+  default_prompt: "Use $wechat-article-writer to plan, draft, revise, or review this WeChat Official Account image-post or longform article from authorized sources and samples."
 
 policy:
   allow_implicit_invocation: true
-

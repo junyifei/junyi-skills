@@ -31,12 +31,15 @@ title:
 source:
 author_owned: yes/no
 authorization: voice-reference/full-use/not-authorized
-content_type: 工具/角度/余韵/系统/人物/专论/实录
+content_type: scene-insight/judgment/practice-record/phase-review/problem-method
+article_format: image-post/longform
 publication_status: published/private-draft
 privacy_notes:
 ```
 
 只有 `author_owned: yes` 且授权至少为 `voice-reference` 的完整范文，才算语感范本。摘要、风格报告、片段、第三方文章和模型生成样稿均不能替代。
+
+旧范本若仍使用工具／角度／余韵／系统／人物／专论／实录，可以兼容读取，但只有工具、角度、余韵可分别明确迁为 `problem-method`、`judgment`、`scene-insight`。其余旧值须按文章承诺与材料重新确认，不能静默迁移。旧 `special_form=short` 改为 `article_format=image-post`；`content_depth` 不进入新路由。
 
 本轮指定了具体范本、篇名或文档区段时，授权只覆盖该对象。若无法精确定位，必须报告缺失并按初始化或非个性化范围继续；不得用同一文件、同一目录、同一作者或同一语料库中的其他文章替代，也不得把“读过其他文章”说成完成了指定范本校准。
 

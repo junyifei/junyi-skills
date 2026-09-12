@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — wechat-article-writer 2.0.0 candidate — 2026-09-12
+
+- 在独立候选分支增加 `orchestrated_mode` 与 `standalone_mode`，以前者承接版本化内容锁定单，后者保留公开 Skill 无上游时的初始化与降级路径。
+- 将贴图短文与长文收敛为同一执行引擎的两个条件格式模块；删除旧七类型作为执行骨架，改用上游唯一五类型或 standalone 明确迁移。
+- 新增 handoff 离线校验与测试；不自动发布，不包含特定作者的私人路径、事实或战略正文。当前尚未随公开仓库版本发布。
+
 ## [Unreleased] — 作者生产切换状态 — 2026-09-05
 
 - `junyi-growth-spark-recorder` 2.0.0 已完成 Codex、Claude Code 与 OpenClaw 三端作者生产入口切换、新会话发现和回退／恢复复跑。
