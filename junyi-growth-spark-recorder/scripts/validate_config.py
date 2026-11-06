@@ -63,6 +63,18 @@ def main() -> None:
         birth_date = subject.get("birth_date", "")
         if birth_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", birth_date):
             fail(f"subjects[{number}].birth_date must be YYYY-MM-DD or empty")
+        archive_dir = subject.get("archive_dir", "")
+        if archive_dir:
+            if not isinstance(archive_dir, str):
+                fail(f"subjects[{number}].archive_dir must be a relative path")
+            relative = Path(archive_dir)
+            if relative.is_absolute() or ".." in relative.parts or relative == Path("."):
+                fail(f"subjects[{number}].archive_dir must stay inside archive_root")
+            resolved = (archive_root / relative).resolve()
+            try:
+                resolved.relative_to(archive_root.resolve())
+            except ValueError:
+                fail(f"subjects[{number}].archive_dir escapes archive_root")
 
     policy = data.get("write_policy")
     if not isinstance(policy, dict):
@@ -72,7 +84,8 @@ def main() -> None:
     if policy.get("profile_updates_require_separate_confirmation") is not True:
         fail("profile updates must require separate confirmation")
 
-    print(f"VALID: {len(subjects)} subject(s); archive_root={archive_root}")
+    routed = sum(bool(subject.get("archive_dir")) for subject in subjects)
+    print(f"VALID: {len(subjects)} subject(s); routed={routed}; archive_root={archive_root}")
 
 
 if __name__ == "__main__":

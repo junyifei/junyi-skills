@@ -155,19 +155,19 @@ description: 把真实亲子片段整理为证据受控的客观记录、发展�
 
 写入前先展示：保存模式、事件日期、当事人、目标相对路径、会修改的文件数量。用户已经在本轮明确说“记录一下／保存”时，不需要重复询问；否则先确认。
 
-### 单一事件源
+### 单一事件源与归档路由
 
-每个事件只创建一份主记录：
+每个事件只创建一份主记录。先读取当事人在私人配置中的可选字段 `archive_dir`：
 
-`events/<YYYY-MM-DD>_<subject-id>_<short-title>.md`
+- **配置了 `archive_dir` 的单人事件**：写入
+  `<archive_root>/<archive_dir>/<YYYY-MM-DD>_<short-title>.md`；不再另建共享事件目录或索引。
+- **没有配置 `archive_dir` 的单人事件**：使用兼容模式，写入
+  `events/<YYYY-MM-DD>_<subject-id>_<short-title>.md`，并在
+  `subjects/<subject-id>/events.md` 追加索引。
+- **多人事件**：仍然只能保留一份事实正文。若配置使用分人物目录，不得自行复制到多人的目录，也不得擅自新建共享目录；先让用户指定一个已有目标目录。未使用分人物目录时，可继续使用兼容路径
+  `events/<YYYY-MM-DD>_<subject-a>+<subject-b>_<short-title>.md`。
 
-多人事件使用稳定排序的多个 ID，例如：
-
-`events/<YYYY-MM-DD>_<subject-a>+<subject-b>_<short-title>.md`
-
-不要为每个孩子复制一份不同版本的事实。需要分孩子浏览时，只在各自索引追加指向同一主记录的链接：
-
-`subjects/<subject-id>/events.md`
+`archive_dir` 必须是 `archive_root` 内的相对路径，不能包含 `..`，不能指向根目录之外。项目 README 或用户当前明确指定的归档路由优先；不得因为旧配置曾指向某目录而把已撤销目录重新建回来。
 
 ### 主记录格式
 
@@ -186,7 +186,7 @@ evidence_status: observed | reported | mixed
 
 写后必须回读，确认：
 
-- 目标文件存在且在 `archive_root` 内；
+- 目标文件存在且在 `archive_root` 内，并符合对应当事人的 `archive_dir`（如已配置）；
 - frontmatter 日期和当事人正确；
 - 原始材料没有被分析文字替代；
 - UTF-8 可读且不含 U+FFFD；

@@ -5,7 +5,8 @@
     {
       "id": "child-a",
       "display_name": "孩子A",
-      "birth_date": ""
+      "birth_date": "",
+      "archive_dir": "child-a/growth-stories"
     }
   ],
   "write_policy": {
