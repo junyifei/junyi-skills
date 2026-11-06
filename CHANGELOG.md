@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — junyi-vault 课程开通模式与 wechat-article-writer 审稿交接 — 2026-11-06
+
+- `junyi-vault` 新增老板内容获客课程模式：仅在本人明确选择时，对经扫描确认的新库使用固定十区结构清单 `assets/owner-ten-area-manifest.json`；已有库按 audit-mode 课程例外原地补齐，开通阶段只读路径、不读业务正文。普通搭建模式规则不变。
+- `wechat-article-writer` 改为先读取作者登记的表达材料、试写确认再展开正文；现稿修改与独立审核交作者配置的 `review_entry`，移除已并入审稿入口的两份旧参考文件。
+
+## Unreleased — junyi-growth-spark-recorder routing compatibility — 2026-09-16
+
+- 私人配置新增可选 `subjects[].archive_dir`，支持已经按孩子分别维护档案的家庭直接写入各自目录，不再强制新建共享 `events/` 与 `subjects/`。
+- 保留原集中事件库作为向后兼容模式；分人物目录下的多人事件仍坚持单一事实源，目标不清时必须询问，不复制正文、不擅自新建共享目录。
+- 配置校验新增相对路径越界检查，并增加“已撤销目录不得被旧配置重新创建”的执行边界。
+
 ## Unreleased — wechat-article-writer 2.0.0 — 2026-09-13
 
 - 在独立候选分支增加 `orchestrated_mode` 与 `standalone_mode`，以前者承接版本化内容锁定单，后者保留公开 Skill 无上游时的初始化与降级路径。
