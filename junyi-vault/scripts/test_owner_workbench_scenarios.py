@@ -165,11 +165,51 @@ def run_outdated_vault_scenario(base: Path) -> None:
     check("已有但分类过时: no reorganization before confirmation", before == snapshot(root))
 
 
+def run_owner_content_course_profile(base: Path) -> None:
+    root = base / "老板内容获客七区"
+    manifest = Path(__file__).resolve().parents[1] / "assets" / "owner-content-workbench-manifest.json"
+    prepared = manifest_tool.prepare(manifest, root, "error")
+    check("老板内容获客七区: dry-run does not mutate", not root.exists())
+    manifest_tool.apply(prepared, root)
+
+    report = scan_vault.scan(root)
+    domains = report["structure"]["domains"]
+    expected = [
+        "00｜整体战略与经营",
+        "01｜个人资产",
+        "02｜业务、产品与项目",
+        "03｜客户、市场与销售",
+        "04｜内容获客与品牌",
+        "05｜经营数据与复盘",
+        "06｜AI与知识资产",
+    ]
+    check("老板内容获客七区: creates exact top-level domains", domains == expected, str(domains))
+    check("老板内容获客七区: no default inbox", not any("收件箱" in item or "待整理" in item for item in domains), str(domains))
+    check(
+        "老板内容获客七区: creates channel folders",
+        all(
+            (root / "04｜内容获客与品牌" / name).is_dir()
+            for name in [
+                "03｜文章与公众号",
+                "04｜口播、视频号与短视频",
+                "05｜朋友圈与私域",
+                "06｜视觉与AI生图",
+            ]
+        ),
+    )
+    check(
+        "老板内容获客七区: creates every frozen second-level directory",
+        sum(1 for path in root.glob("*/*") if path.is_dir()) == 28,
+        str([path.relative_to(root).as_posix() for path in root.glob("*/*") if path.is_dir()]),
+    )
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as directory:
         base = Path(directory)
         for name, config in SCENARIOS.items():
             run_new_vault_scenario(name, config, base)
+        run_owner_content_course_profile(base)
         run_outdated_vault_scenario(base)
     print(f"RESULT {PASS} passed, {FAIL} failed")
     return 1 if FAIL else 0
