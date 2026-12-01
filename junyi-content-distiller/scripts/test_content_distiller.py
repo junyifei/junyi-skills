@@ -119,13 +119,34 @@ def test_merge_fixed_order_and_deduplication() -> None:
 
 
 def test_validator_v2_slim_rules() -> None:
+    empty_doc = "# 空文档\n\n这里没有任何有效栏目。\n"
+    errors = validate.validate_text(empty_doc)
+    check("validator rejects blank document without sections", any("no recognized" in e for e in errors), str(errors))
+
+    empty_ev = """# 内容蒸馏
+## 💡 观点
+#### 1. 证据位置为空的观点
+说明。
+**证据位置**：
+"""
+    errors = validate.validate_text(empty_ev)
+    check("validator rejects empty evidence position value", any("non-empty evidence" in e for e in errors), str(errors))
+
     missing_ev = """# 内容蒸馏
 ## 💡 观点
 #### 1. 没有证据的观点
 说明。
 """
     errors = validate.validate_text(missing_ev)
-    check("validator detects missing evidence", any("missing evidence" in error for error in errors), str(errors))
+    check("validator detects missing evidence", any("non-empty evidence" in error for error in errors), str(errors))
+
+    empty_chunk = "# Chunk 002 蒸馏\n> 来源：chunk_002.md\n"
+    check("chunk mode allows empty small-talk chunk", not validate.validate_text(empty_chunk, chunk=True), str(validate.validate_text(empty_chunk, chunk=True)))
+
+    four_chunk_items = "\n\n---\n\n".join(material_item(i, f"块观点 {i}", f"00:{i:02d}:00") for i in range(1, 5))
+    overflow_chunk = f"# Chunk 001 蒸馏\n## 💡 观点\n{four_chunk_items}\n"
+    errors = validate.validate_text(overflow_chunk, chunk=True)
+    check("chunk mode rejects >3 items", any("chunk mode exceeds" in e for e in errors), str(errors))
 
     multi_turn = """# 内容蒸馏
 ## 💡 观点
@@ -377,6 +398,37 @@ def test_long_sample_end_to_end() -> None:
         check("long sample end-to-end validates", not errors, str(errors))
 
 
+def test_merge_manifest_strict_scope_and_empty_daily() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        chunks_dir = root / "chunks"
+        chunks_dir.mkdir()
+        c1 = chunks_dir / "chunk_001.distilled.md"
+        stray = chunks_dir / "old_stray.distilled.md"
+        c1.write_text(f"# Chunk 1\n## 💡 观点\n{material_item(1, '来自清单', '00:01:00')}\n", encoding="utf-8")
+        stray.write_text(f"# Stray\n## 💡 观点\n{material_item(1, '残留旧稿', '00:99:00')}\n", encoding="utf-8")
+        manifest = {
+            "chunks": [
+                {"chunk": 1, "distilled_path": "chunk_001.distilled.md", "status": "distilled", "skip_reason": ""},
+                {"chunk": 2, "distilled_path": "chunk_002.distilled.md", "status": "skipped", "skip_reason": "empty"},
+            ]
+        }
+        manifest_path = chunks_dir / "manifest.json"
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        manifest_inputs = merge.manifest_distilled_inputs(manifest_path, merge.read_manifest_for_merge(manifest_path))
+        merged = merge.merge_texts([p.read_text(encoding="utf-8") for _, p in manifest_inputs], "测试", "源", daily=True)
+        check("manifest merge ignores stray files", "来自清单" in merged and "残留旧稿" not in merged, merged)
+        check("daily merge fills empty required placeholders", not validate.validate_text(merged, daily=True), str(validate.validate_text(merged, daily=True)))
+
+        bad_manifest = {"chunks": [{"chunk": 1, "status": "mystery_state", "skip_reason": ""}]}
+        rejected = False
+        try:
+            merge.validate_manifest_for_merge(bad_manifest)
+        except ValueError:
+            rejected = True
+        check("merge rejects unknown chunk status", rejected)
+
+
 def main() -> int:
     test_split_hard_limit()
     test_split_manifest_is_resumable()
@@ -387,6 +439,7 @@ def main() -> int:
     test_manifest_validation()
     test_isolation_contract()
     test_merge_updates_manifest()
+    test_merge_manifest_strict_scope_and_empty_daily()
     test_validator_rejects_malformed_work_row()
     test_long_sample_end_to_end()
     print(f"RESULT {PASS} passed, {FAIL} failed")

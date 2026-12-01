@@ -41,6 +41,10 @@ def main() -> int:
     issues = checker.check_draft(bad_contrast)
     check("detects contrastive cliché", any("不是…而是" in item for item in issues), str(issues))
 
+    bad_contrast_space = "这件事不是运气， 是长期积累。另外它并非偶然, 是必然。"
+    issues_sp = checker.check_draft(bad_contrast_space)
+    check("detects spaced comma contrastive clichés", len(issues_sp) == 2, str(issues_sp))
+
     bad_contrast2 = "这并非技巧问题，而是认知问题。而且它不只是提效，更是重构。"
     issues2 = checker.check_draft(bad_contrast2)
     check("detects 并非 and 不只是 clichés", len(issues2) == 2, str(issues2))
@@ -49,6 +53,25 @@ def main() -> int:
     issues3 = checker.check_draft(bad_jargon)
     check("detects internal tech jargon", len(issues3) >= 4, str(issues3))
     check("allow_tech_jargon skips jargon checks", not checker.check_draft(bad_jargon, allow_tech_jargon=True))
+
+    cjk_adjacent = "今天教大家用Markdown写文档，再看README里的Token消耗。"
+    issues_cjk = checker.check_draft(cjk_adjacent)
+    check("detects CJK-adjacent English tech jargon", len(issues_cjk) == 3, str(issues_cjk))
+
+    github_ok = "开源地址放 GitHub 了，欢迎大家试用。"
+    check("does not false-positive GitHub as Git", not checker.check_draft(github_ok), str(checker.check_draft(github_ok)))
+
+    bad_dash = "今天聊完突然明白了——原来问题出在第一步。"
+    issues_dash = checker.check_draft(bad_dash)
+    check("detects em-dash by default", any("em-dash" in item for item in issues_dash), str(issues_dash))
+    check("allow_em_dash skips em-dash", not checker.check_draft(bad_dash, allow_em_dash=True))
+
+    attributed_quote = '> 嘉宾原话：「这件事不是工具问题，而是流程问题——先理顺再上工具。」'
+    check(
+        "skips attributed third-party verbatim blockquote",
+        not checker.check_draft(attributed_quote),
+        str(checker.check_draft(attributed_quote)),
+    )
 
     bad_lecture = "很多人不懂一个底层逻辑，今天送给创业者三句话。"
     issues4 = checker.check_draft(bad_lecture)

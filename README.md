@@ -13,10 +13,10 @@
 > 这些 Skill 来自我在家庭教育、长期社群、一人公司与 AI 协作中的真实实践。完整背景和其他内容：[junyiainative.com](https://junyiainative.com)
 
 [![Release](https://img.shields.io/github/v/release/junyifei/junyi-skills?style=flat-square&label=release)](https://github.com/junyifei/junyi-skills/releases)
-[![Public Skills](https://img.shields.io/badge/public_skills-23-2563EB.svg?style=flat-square)](skill-index.json)
+[![Practical Skills](https://img.shields.io/badge/practical_skills-23-2563EB.svg?style=flat-square)](skill-index.json)
 [![License](https://img.shields.io/badge/license-CC_BY--NC_4.0-16A34A.svg?style=flat-square)](LICENSE)
 
-当前公开版：**1.11.0** · 正式入口与 Skills：**24 个**（干活的 Skill 23 个 + 「君一 Skills 导航」1 个）
+当前公开版：**1.11.1** · 正式入口与 Skills：**24 个**（干活的实用 Skill 23 个 + 「君一 Skills 导航」1 个）
 
 [家庭成长 Agent](#家庭成长-agent超级个人-ai-工作台中的一个子系统) · [成长闭环](#一条完整的成长闭环) · [30 秒开始](#30-秒开始) · [安装](#安装) · [三个成长阶段](#三个成长阶段) · [使用与共创](#继续使用与共创)
 
@@ -191,7 +191,7 @@ npx -y skills add junyifei/junyi-skills --skill <SKILL>
 
 表达不是把孩子当作内容素材，也不是要求每位父母都经营 IP。它只在用户主动选择时，帮助把自己的学习、育儿感悟与专业经验变成可追溯的公共表达。
 
-查看[全部 23 个 Skill 用户目录](guide/SKILL-CATALOG.md)：按“什么时候用、准备什么、得到什么”选择；机器可读的版本与成熟度见 [`skill-index.json`](skill-index.json)。
+查看[全部 23 个 Skill 用户目录](guide/SKILL-CATALOG.md)：按“什么时候用、准备什么、得到什么”选择；如果你想从零搭一人公司本地工作台，可参考[一人公司 AI 工作台协作总则与目录模板](guide/ONE-PERSON-AI-WORKBENCH-TEMPLATE.md)；机器可读的版本与成熟度见 [`skill-index.json`](skill-index.json)。
 
 ## 继续使用与共创
 

@@ -28,6 +28,13 @@ CANONICAL = [name for name, _ in SECTIONS]
 ALIASES = {alias: name for name, aliases in SECTIONS for alias in aliases}
 ITEM_SECTIONS = set(CANONICAL[2:9])
 ISOLATED_MODES = {"isolated-worker", "fresh-session"}
+VALID_CHUNK_STATUSES = {"pending", "skipped", "distilled", "merged"}
+
+DAILY_EMPTY_PLACEHOLDERS = {
+    "今日核心事件": "- 当日材料未提炼出需单列的核心事件。",
+    "情绪地图": "- 原文未出现可核验的情绪变化记录。",
+    "📋 工作待办安排": "原文未形成明确待办或决定。",
+}
 
 
 def normalize_heading(raw: str) -> str | None:
@@ -128,7 +135,7 @@ def work_content(block: str) -> tuple[list[str], list[str]]:
     return rows, notes
 
 
-def merge_texts(texts: list[str], title: str, source: str) -> str:
+def merge_texts(texts: list[str], title: str, source: str, *, daily: bool = False) -> str:
     collected: dict[str, list[str]] = {name: [] for name in CANONICAL}
     work_rows: list[str] = []
     work_notes: list[str] = []
@@ -162,10 +169,14 @@ def merge_texts(texts: list[str], title: str, source: str) -> str:
             lines = deduplicate_lines(collected[name])
             if lines:
                 parts.extend(["", f"## {name}", "", *lines])
+            elif daily:
+                parts.extend(["", f"## {name}", "", DAILY_EMPTY_PLACEHOLDERS[name]])
         else:
             rows = deduplicate_lines(work_rows)
             notes = deduplicate_lines(work_notes)
             if not rows and not notes:
+                if daily:
+                    parts.extend(["", f"## {name}", "", DAILY_EMPTY_PLACEHOLDERS[name]])
                 continue
             parts.extend(["", f"## {name}", ""])
             if rows:
@@ -184,12 +195,18 @@ def merge_texts(texts: list[str], title: str, source: str) -> str:
     return "\n".join(parts).rstrip() + "\n"
 
 
+def resolve_manifest_path(value: str, manifest_path: Path) -> Path:
+    candidate = Path(value)
+    return candidate if candidate.is_absolute() else manifest_path.parent / candidate
+
+
 def validate_manifest_for_merge(data: dict) -> None:
     chunks = data.get("chunks", [])
     if not isinstance(chunks, list):
         raise ValueError("manifest chunks must be a list")
     isolation_required = len(chunks) >= 3
     isolation = data.get("isolation", {})
+    mode = None
     if isolation_required:
         if not isinstance(isolation, dict):
             raise ValueError("manifest isolation must be an object")
@@ -198,8 +215,10 @@ def validate_manifest_for_merge(data: dict) -> None:
             raise ValueError("three or more chunks require an assigned isolation mode")
         if isolation.get("orchestrator_read_raw_chunks") is not False:
             raise ValueError("orchestrator raw-chunk isolation was not preserved")
-    for entry in data.get("chunks", []):
+    for entry in chunks:
         status = entry.get("status")
+        if status not in VALID_CHUNK_STATUSES:
+            raise ValueError(f"chunk {entry.get('chunk', '?')} has invalid status: {status}")
         if status == "pending":
             raise ValueError(f"chunk {entry.get('chunk', '?')} is still pending")
         if status == "skipped" and not str(entry.get("skip_reason", "")).strip():
@@ -217,12 +236,33 @@ def read_manifest_for_merge(manifest_path: Path) -> dict:
     return data
 
 
-def update_manifest(manifest_path: Path, output: Path) -> None:
+def manifest_distilled_inputs(manifest_path: Path, data: dict) -> list[tuple[object, Path]]:
+    """Return (chunk_id, distilled_path) strictly in manifest order."""
+    selected: list[tuple[object, Path]] = []
+    for entry in data.get("chunks", []):
+        if entry.get("status") not in {"distilled", "merged"}:
+            continue
+        raw_path = str(entry.get("distilled_path", "")).strip()
+        if not raw_path:
+            raise ValueError(f"chunk {entry.get('chunk', '?')} missing distilled_path")
+        resolved = resolve_manifest_path(raw_path, manifest_path)
+        if not resolved.is_file():
+            raise FileNotFoundError(f"chunk {entry.get('chunk', '?')} distilled file missing: {resolved}")
+        selected.append((entry.get("chunk"), resolved))
+    return selected
+
+
+def update_manifest(
+    manifest_path: Path,
+    output: Path,
+    merged_chunks: set[object] | None = None,
+) -> None:
     data = read_manifest_for_merge(manifest_path)
     for entry in data.get("chunks", []):
         status = entry.get("status")
         if status == "distilled":
-            entry["status"] = "merged"
+            if merged_chunks is None or entry.get("chunk") in merged_chunks:
+                entry["status"] = "merged"
     data["final_path"] = str(output.resolve())
     data["workflow_status"] = "merged"
     data["merged_at"] = datetime.now(timezone.utc).isoformat()
@@ -235,21 +275,27 @@ def main() -> int:
     parser.add_argument("output", type=Path)
     parser.add_argument("--title", default="内容蒸馏")
     parser.add_argument("--source", default="")
-    parser.add_argument("--manifest", type=Path, help="Update completed chunk states after merge")
+    parser.add_argument("--daily", action="store_true", help="Ensure required daily sections exist even when empty")
+    parser.add_argument("--manifest", type=Path, help="Read chunk order strictly from manifest and update merged states")
     args = parser.parse_args()
 
     try:
+        merged_ids: set[object] | None = None
         if args.manifest:
-            read_manifest_for_merge(args.manifest)
-        files = sorted(args.chunks_dir.rglob("*.distilled.md"))
-        if not files:
-            raise FileNotFoundError(f"no *.distilled.md files under {args.chunks_dir}")
+            manifest_data = read_manifest_for_merge(args.manifest)
+            manifest_inputs = manifest_distilled_inputs(args.manifest, manifest_data)
+            files = [path for _, path in manifest_inputs]
+            merged_ids = {chunk_id for chunk_id, _ in manifest_inputs}
+        else:
+            files = sorted(args.chunks_dir.rglob("*.distilled.md"))
+        if not files and not args.daily:
+            raise FileNotFoundError(f"no *.distilled.md files available to merge")
         texts = [path.read_text(encoding="utf-8") for path in files]
-        result = merge_texts(texts, args.title, args.source)
+        result = merge_texts(texts, args.title, args.source, daily=args.daily)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(result, encoding="utf-8")
         if args.manifest:
-            update_manifest(args.manifest, args.output)
+            update_manifest(args.manifest, args.output, merged_chunks=merged_ids)
     except (OSError, UnicodeError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

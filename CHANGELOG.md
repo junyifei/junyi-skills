@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.1] — 独立代码审核阻断项全量修复与安全加固 — 2026-12-01
+
+- **修复 `junyi-moments-writer` 1.0.1 快检脚本漏检与误报**：补齐长破折号检测（支持 `--allow-em-dash` 豁免）、将英文内部词正则改为 ASCII 边界以拦截中文紧贴英文（如“用Markdown写”同时不误报 `GitHub`）、拦截逗号后带空格的禁用对举句式、豁免已标明说话人的第三方逐字引用块，并扩展至 13 项回归测试。
+- **修复 `junyi-content-distiller` 2.0.1 合并与验收契约**：`merge_chunks.py` 传入 `--manifest` 时严格按 manifest 顺序和 `distilled_path` 读取且仅更新实际参与合并的块、拒绝未知状态、新增 `--daily` 空栏占位输出；`validate_distillation.py` 拒绝空白文档与空证据位置值、新增 `--chunk` 单块 0–3 条上限检查；同步修正 `long-recording-workflow.md` 验收命令，扩展至 40 项回归测试全部通过。
+- **加固 `wechat-article-writer` 2.1.1 HTML 排版脚本**：`render_author_layout.py` 改用严格 HTML 标签与属性允许列表校验 `--body-html` 与 `divider_html`、校验模板路径防越界与防脚本注入、拒绝纯分隔线空正文，并在 `references/configuration-contract.md` 补充脱敏 `layout_profile` 最小 JSON/HTML 示例及 6 项回归测试。
+- **文档与索引完善**：`README.md` 区分实用 Skills 徽章口径并接入《一人公司 AI 工作台协作总则与目录模板》入口。
+
 ## [1.11.0] — 内容四件套齐聚与全量 Skills 同步最新实战版 — 2026-12-01
 
 - **新增 `junyi-expression-dna` 1.0.0（个人表达说明书 / 表达 DNA 提取）**：从指定作者的访谈逐字稿、自然讲话、朋友圈、公众号原文或截图按排版、标点、用词、语气、句式、节奏六维提取带原文依据的《个人表达说明书》与写作参考卡；内置无旧文章也能启动的访谈口语模式，私人素材留在包外。

@@ -117,27 +117,33 @@ manifest 顶层必须记录：
 
 ## 合并
 
-运行：
+运行（每日全天合并加 `--daily`，以确保全空 chunk 也有合规的必需栏目占位；传 `--manifest` 时严格按 manifest 顺序和 `distilled_path` 读取，不扫描目录中的残留旧稿）：
 
 ```bash
-python3 scripts/merge_chunks.py chunks final.md --title "内容蒸馏 · YYYY-MM-DD" --source "原始文件名" --manifest chunks/manifest.json
+python3 scripts/merge_chunks.py chunks final.md --title "内容蒸馏 · YYYY-MM-DD" --source "原始文件名" --daily --manifest chunks/manifest.json
 ```
 
 合并规则：
 
 - 按“今日核心事件→情绪地图→故事→观点→金句→场景→冲突→数据案例→决策原则→工作待办安排”归并；
-- 每个栏目只出现一次；
-- 类别内保持 chunk 和原文时间顺序并重新编号；
+- 每个栏目只出现一次；每日模式下即使所有 chunk 均无事件、情绪或待办，也会生成明确的无内容占位说明；
+- 类别内保持 manifest 与原文时间顺序并重新编号；
 - 以标题和证据位置去除明显重复，保留证据更完整的版本；
 - 收集所有 chunk 待办表，只在最后输出一张表；
 - 修复必须重新读取原始 `.distilled.md`，不在旧 `final.md` 上反复做减法。
 
 ## 机械验收
 
-运行：
+单块验收（检查 0–3 条上限，允许纯闲聊空块）：
 
 ```bash
-python3 scripts/validate_distillation.py final.md --manifest chunks/manifest.json
+python3 scripts/validate_distillation.py chunks/chunk_001.distilled.md --chunk
+```
+
+最终稿验收（每日模式必须带 `--daily` 以校验必需栏目与 20 条上限）：
+
+```bash
+python3 scripts/validate_distillation.py final.md --daily --manifest chunks/manifest.json
 ```
 
 验收至少覆盖：

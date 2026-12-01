@@ -25,6 +25,7 @@ ORDER = [
 ITEM_SECTIONS = set(ORDER[2:9])
 ISOLATED_MODES = {"isolated-worker", "fresh-session"}
 MAX_DAILY_ITEMS = 20
+MAX_CHUNK_ITEMS = 3
 
 
 def heading_blocks(text: str) -> list[tuple[str, str]]:
@@ -45,7 +46,14 @@ def item_blocks(block: str) -> list[str]:
     return result
 
 
-def validate_text(text: str, daily: bool = False, max_daily_items: int = MAX_DAILY_ITEMS) -> list[str]:
+def validate_text(
+    text: str,
+    *,
+    daily: bool = False,
+    chunk: bool = False,
+    max_daily_items: int = MAX_DAILY_ITEMS,
+    max_chunk_items: int = MAX_CHUNK_ITEMS,
+) -> list[str]:
     errors: list[str] = []
     if "\ufffd" in text:
         errors.append("contains U+FFFD replacement characters")
@@ -57,6 +65,9 @@ def validate_text(text: str, daily: bool = False, max_daily_items: int = MAX_DAI
     blocks = heading_blocks(text)
     names = [name for name, _ in blocks]
     known = [name for name in names if name in ORDER]
+    if not chunk and not known:
+        errors.append("document contains no recognized distillation sections")
+
     positions = [ORDER.index(name) for name in known]
     if positions != sorted(positions):
         errors.append("sections are not in the fixed order")
@@ -85,8 +96,9 @@ def validate_text(text: str, daily: bool = False, max_daily_items: int = MAX_DAI
         if actual != expected:
             errors.append(f"item numbering is not consecutive in {name}: {actual}")
         for index, item in enumerate(items, start=1):
-            if not re.search(r"^\*\*证据位置\*\*[:：]", item, re.MULTILINE):
-                errors.append(f"{name} item {index} missing evidence position")
+            ev_match = re.search(r"^\*\*证据位置\*\*[:：](.*)$", item, re.MULTILINE)
+            if not ev_match or not ev_match.group(1).strip():
+                errors.append(f"{name} item {index} missing non-empty evidence position")
             quote_lines = [
                 line for line in item.splitlines()
                 if re.match(r"^>\s*\S+", line.strip())
@@ -96,6 +108,8 @@ def validate_text(text: str, daily: bool = False, max_daily_items: int = MAX_DAI
             if name == "🔥 金句" and len(quote_lines) < 1:
                 errors.append(f"{name} item {index} must include 1 punchy quote line")
 
+    if chunk and total_items > max_chunk_items:
+        errors.append(f"chunk mode exceeds max material items ({total_items} > {max_chunk_items})")
     if daily and total_items > max_daily_items:
         errors.append(f"daily mode exceeds max material items ({total_items} > {max_daily_items})")
 
@@ -193,7 +207,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("--daily", action="store_true", help="Require daily-only sections and enforce daily item cap")
+    parser.add_argument("--chunk", action="store_true", help="Validate a single chunk distillation (0-3 items cap)")
     parser.add_argument("--max-daily-items", type=int, default=MAX_DAILY_ITEMS, help="Max material items in daily mode")
+    parser.add_argument("--max-chunk-items", type=int, default=MAX_CHUNK_ITEMS, help="Max material items in chunk mode")
     parser.add_argument("--manifest", type=Path)
     args = parser.parse_args()
 
@@ -203,7 +219,13 @@ def main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
-    errors = validate_text(text, daily=args.daily, max_daily_items=args.max_daily_items)
+    errors = validate_text(
+        text,
+        daily=args.daily,
+        chunk=args.chunk,
+        max_daily_items=args.max_daily_items,
+        max_chunk_items=args.max_chunk_items,
+    )
     if args.manifest:
         errors.extend(validate_manifest(args.manifest))
 

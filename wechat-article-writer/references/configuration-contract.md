@@ -18,6 +18,7 @@
 
 - **writeback_hook**：发布后允许回写的目标、字段、授权方式和证据要求；
 - **formatting_rules**：公众号小标题、摘要、图片说明和排版偏好；
+- **layout_profile**：用于 `layout_only` 现稿排微信 HTML 模式的本地模板配置（详见下方契约与最小示例）；
 - **reviewers**：需要本人或第三方最终确认的事项。
 
 配置不要求固定格式。一个 Markdown 入口可以只链接现有事实源，不必复制正文；结构化配置可使用以上字段。
@@ -78,6 +79,41 @@ privacy_notes:
 
 - 路径必须来自本轮授权或工作区规则；配置里出现一个路径，不代表整座知识库都获准搜索。
 - 授权路径只用于内部定位；任何用户可见交付只显示安全的文档标题或来源标签，不回显绝对路径、用户目录、隐藏目录、临时目录或仓库检出位置。
+
+## `layout_profile` 最小示例（`layout_only` 模式）
+
+`scripts/render_author_layout.py` 仅接受**用户本人可信的本地 JSON 配置与同目录 HTML 模板**；输出的 `local-preview-only` 是发布状态标签，不构成浏览器沙箱。脚本会对 `--body-html` 与 `divider_html` 执行严格允许列表校验，拒绝脚本、事件属性、危险 URI 与纯分隔线空正文。
+
+最小脱敏 `layout.json`：
+
+```json
+{
+  "template": "template.html",
+  "paragraph_style": "margin:0 0 18px;font-size:16px;line-height:1.8;color:#333333;",
+  "strong_style": "font-weight:700;color:#111111;",
+  "divider_html": "<hr style=\"border:none;border-top:1px solid #dddddd;margin:24px 0;\">"
+}
+```
+
+同目录最小 `template.html`（必须恰好包含 `{{TITLE}}`、`{{PREVIEW_HINT}}`、`{{BODY_HTML}}` 各一次）：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>{{TITLE}}</title></head>
+<body style="max-width:680px;margin:0 auto;padding:24px;">
+  <h1>{{TITLE}}</h1>
+  <p style="color:#888;font-size:13px;">{{PREVIEW_HINT}}</p>
+  <main>{{BODY_HTML}}</main>
+</body>
+</html>
+```
+
+运行示例：
+
+```bash
+python3 scripts/render_author_layout.py --profile layout.json --input article.md --output preview.html
+```
 - 不修改配置、范本或素材，除非使用者明确授权该写入动作。
 - 不把私人路径、人物资料、客户材料、凭据和未授权范本带入公开输出。
 - 范本只用于抽象语感和结构判断，不复制独特句子、未公开事实或可识别经历。

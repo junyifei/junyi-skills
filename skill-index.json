@@ -2,8 +2,8 @@
   "name": "君一的 AI 协作 Skills",
   "repository": "junyi-skills",
   "entrypoint": "junyi",
-  "version": "1.11.0",
-  "public_release_version": "1.11.0",
+  "version": "1.11.1",
+  "public_release_version": "1.11.1",
   "catalog_scope": "public-release",
   "updated_at": "2026-12-01",
   "license": "CC-BY-NC-4.0",
@@ -54,9 +54,9 @@
       "name": "junyi-content-distiller",
       "category": "沉淀经验，长成事业",
       "path": "junyi-content-distiller",
-      "version": "2.0.0",
-      "maturity": "已发布／33 项回归测试通过（高信噪比瘦身版）",
-      "role": "从短记录、每日录音和超长录音提炼 3 分钟清爽读完的高信噪比素材索引（全天严控 15–20 条）、每日核心事件、情绪地图与待办，凭精确时间戳回查原文"
+      "version": "2.0.1",
+      "maturity": "已发布／40 项回归测试通过（高信噪比瘦身版 + 严格 manifest 合并）",
+      "role": "从短记录、每日录音和超长录音提炼 3 分钟清爽读完的高信噪比素材索引（每日上限 20 条，短录音可更少）、每日核心事件、情绪地图与待办，凭精确时间戳回查原文"
     },
     {
       "name": "junyi-expression-dna",
@@ -64,22 +64,22 @@
       "path": "junyi-expression-dna",
       "version": "1.0.0",
       "maturity": "已发布／支持访谈口语模式与多平台书面六维提取",
-      "role": "从指定作者的访谈、自然讲话、朋友圈、公众号原文或截图按六维提取带原文依据的个人表达说明书与写作参考卡"
+      "role": "从指定作者的访谈、自然讲话、朋友圈、公众号原文或截图提取带原文依据的个人表达说明书与写作参考卡"
     },
     {
       "name": "wechat-article-writer",
       "category": "沉淀经验，长成事业",
       "path": "wechat-article-writer",
-      "version": "2.1.0",
-      "maturity": "已发布／支持先试写再展开、审稿交接与 layout_only 微信 HTML 排版",
-      "role": "读取作者表达材料与范本，先试写确认再展开公众号贴图短文或长文，支持现稿按作者模板排成微信 HTML"
+      "version": "2.1.1",
+      "maturity": "已发布／含 HTML 允许列表校验与 layout_profile 最小示例（29 项回归测试通过）",
+      "role": "读取作者表达材料与范本，先试写确认再展开公众号贴图短文或长文，支持现稿按可信本地模板排成微信 HTML"
     },
     {
       "name": "junyi-moments-writer",
       "category": "沉淀经验，长成事业",
       "path": "junyi-moments-writer",
-      "version": "1.0.0",
-      "maturity": "已发布／7 项确定性快检回归测试通过",
+      "version": "1.0.1",
+      "maturity": "已发布／13 项确定性快检回归测试通过",
       "role": "从当日录音、蒸馏索引或真实素材写出像本人一样的微信朋友圈，支持趁热回源出稿、日常/商业双轨、局部改稿、只读审稿与去 AI 味确定性快检"
     },
     {
