@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for split, merge, and validation helpers."""
+"""Regression tests for split, merge, and v2 slim high-SNR validation helpers."""
 
 from __future__ import annotations
 
@@ -32,15 +32,20 @@ def check(name: str, condition: bool, detail: str = "") -> None:
         print(f"FAIL {name}: {detail}")
 
 
-def material_item(number: int, title: str, evidence: str, quote: str) -> str:
-    return f"""#### {number}. {title}
-**可用于**：文章
-**证据位置**：{evidence}
-
-说明。
-
-📎 **原话**：
-> A：「{quote}」"""
+def material_item(number: int, title: str, evidence: str, quote: str | None = None) -> str:
+    lines = [
+        f"#### {number}. {title}",
+        "",
+        "交代触发背景、核心判断与当时结果。",
+    ]
+    if quote:
+        lines.extend(["", f"> A：「{quote}」"])
+    lines.extend([
+        "",
+        f"**证据位置**：{evidence}",
+        "**可用于**：文章 / 朋友圈",
+    ])
+    return "\n".join(lines)
 
 
 def test_split_hard_limit() -> None:
@@ -96,7 +101,7 @@ def test_merge_fixed_order_and_deduplication() -> None:
 - 下午：紧张→放松｜证据：00:30:00–00:40:00
 
 ## 🎬 故事
-{material_item(9, "第一次公开演示", "00:30:00–00:40:00", "设备坏了，但我还是讲完了。")}
+{material_item(9, "第一次公开演示", "00:30:00–00:40:00")}
 
 ## 💡 观点
 {material_item(7, "慢一点反而更快", "00:10:00", "真正的快，是不返工。")}
@@ -113,15 +118,61 @@ def test_merge_fixed_order_and_deduplication() -> None:
     check("merged daily output validates", not validate.validate_text(result, daily=True), str(validate.validate_text(result, daily=True)))
 
 
-def test_validator_rejects_missing_evidence() -> None:
-    invalid = """# 内容蒸馏
+def test_validator_v2_slim_rules() -> None:
+    missing_ev = """# 内容蒸馏
 ## 💡 观点
 #### 1. 没有证据的观点
 说明。
 """
-    errors = validate.validate_text(invalid)
+    errors = validate.validate_text(missing_ev)
     check("validator detects missing evidence", any("missing evidence" in error for error in errors), str(errors))
-    check("validator detects missing quote", any("missing original quote" in error for error in errors), str(errors))
+
+    multi_turn = """# 内容蒸馏
+## 💡 观点
+#### 1. 抄多轮原话
+说明。
+> A：「第一句」
+> B：「第二句」
+**证据位置**：00:01:00
+"""
+    errors = validate.validate_text(multi_turn)
+    check("validator rejects multi-turn quote dump", any("max 1 punchy quote" in error for error in errors), str(errors))
+
+    legacy_block = """# 内容蒸馏
+## 💡 观点
+#### 1. 残留旧模板
+说明。
+📎 **原话**：
+> A：「旧块」
+内容火花补充：当时场景
+**证据位置**：00:01:00
+"""
+    errors = validate.validate_text(legacy_block)
+    check("validator rejects legacy quote label", any("multi-turn quote label" in error for error in errors), str(errors))
+    check("validator rejects spark boilerplate", any("内容火花补充" in error for error in errors), str(errors))
+
+    missing_golden_quote = f"""# 内容蒸馏
+## 🔥 金句
+{material_item(1, "没有贴引文的金句", "00:05:00", None)}
+"""
+    errors = validate.validate_text(missing_golden_quote)
+    check("validator requires 1 quote line for golden quote section", any("must include 1 punchy quote" in error for error in errors), str(errors))
+
+    many_items = "\n\n---\n\n".join(material_item(i, f"观点 {i}", f"00:{i:02d}:00") for i in range(1, 22))
+    overflow = f"""# 内容蒸馏 · 超标测试
+## 今日核心事件
+1. 🔴 **事件**。（证据：00:01:00）
+## 情绪地图
+- 上午：平稳｜证据：00:01:00
+## 💡 观点
+{many_items}
+## 📋 工作待办安排
+| 类型 | 事项 | 责任人 | 时间线索 | 状态 | 证据位置 |
+|---|---|---|---|---|---|
+| 待办 | 事项 | A | 今天 | 已确定 | 00:01:00 |
+"""
+    errors = validate.validate_text(overflow, daily=True)
+    check("validator enforces daily 20-item cap", any("exceeds max material items" in error for error in errors), str(errors))
 
 
 def test_short_sample_without_timestamp() -> None:
@@ -330,7 +381,7 @@ def main() -> int:
     test_split_hard_limit()
     test_split_manifest_is_resumable()
     test_merge_fixed_order_and_deduplication()
-    test_validator_rejects_missing_evidence()
+    test_validator_v2_slim_rules()
     test_short_sample_without_timestamp()
     test_validator_rejects_wrong_order_and_speaker_guess()
     test_manifest_validation()

@@ -1,0 +1,4 @@
+interface:
+  display_name: "个人表达说明书（表达 DNA）"
+  short_description: "从访谈、朋友圈、公众号原文或截图按六维提取带原文依据的个人表达说明书与写作参考卡"
+  default_prompt: "使用 $junyi-expression-dna 分析指定作者的真实访谈、文章、朋友圈原文或截图，区分口语与各平台书面风格，输出带原文证据的个人表达说明书（候选）与写作参考卡。"

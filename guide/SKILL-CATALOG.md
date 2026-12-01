@@ -63,8 +63,10 @@
 
 | 我现在想完成什么 | 使用入口 | 准备什么 | 会得到什么 |
 |---|---|---|---|
-| 把录音、日记或聊天记录变成可追溯素材 | [`junyi-content-distiller`](../junyi-content-distiller/SKILL.md) | 原始记录；有条件时提供说话人和时间戳 | 事件、情绪、故事、观点、金句、证据、原则和待办 |
-| 把真实素材、观点或草稿发展成微信公众号长文，或继续改稿与终审 | [`wechat-article-writer`](../wechat-article-writer/SKILL.md) | 真实素材或草稿；最小创作者配置；至少一篇同类型授权全文范本 | 内容锁定单、公众号大纲或正文、多轮修改说明、标题兑现与发布前检查；配置不足时只交付初始化与大纲 |
+| 把录音、日记或聊天记录提炼成 3 分钟读完的高信噪比素材索引 | [`junyi-content-distiller`](../junyi-content-distiller/SKILL.md) | 原始记录；有条件时提供说话人和时间戳 | 严控 15–20 条的高信噪比索引、事件、情绪、原则与待办，凭时间戳回查原文 |
+| 从访谈录音、朋友圈或公众号原文提取个人表达 DNA | [`junyi-expression-dna`](../junyi-expression-dna/SKILL.md) | 指定作者的访谈逐字稿、自然讲话、旧文章或朋友圈原文/截图 | 按六维整理的《个人表达说明书（候选）》与可直接喂给写作 Skill 的参考卡 |
+| 把真实素材、观点或草稿写成微信公众号贴图短文/长文，或按模板排成微信 HTML | [`wechat-article-writer`](../wechat-article-writer/SKILL.md) | 真实素材或草稿；作者写作配置与授权全文范本 | 先试写确认再展开的公众号正文、标题与配图规划、以及按模板渲染的微信 HTML |
+| 把当日录音、蒸馏索引或真实素材趁热写成微信朋友圈 | [`junyi-moments-writer`](../junyi-moments-writer/SKILL.md) | 原始逐字稿/蒸馏索引或单条素材；可选个人表达说明书与 1–2 条同型本人旧帖 | 过读者收获门与商业四护栏的朋友圈正文、来源索引与去 AI 味确定性快检 |
 | 先沉淀候选定位卡，或建立、审核、迭代个人 IP 战略 | [`junyi-positioning`](../junyi-positioning/SKILL.md) | 已有访谈或经历；完整模式再补用户证据、内容数据、产品与边界 | 候选定位卡、聚焦诊断，或定位决定、证据缺口、验证计划和完整《IP 战略书》 |
 | 发现并核验小红书对标 | [`junyi-xhs-benchmark`](../junyi-xhs-benchmark/SKILL.md) | 定位、目标用户、内容与商业路径 | 候选池、核验、分层、评分、排除理由和使用建议 |
 | 从定位与真实素材建立个人官网 | [`junyi-personal-website`](../junyi-personal-website/SKILL.md) | 定位、内容、证明、视觉偏好和部署边界 | 原创、响应式、可验收和可部署的网站 |

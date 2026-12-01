@@ -66,7 +66,7 @@ manifest 至少记录：
 | A | 阿A、转写变体 | 使用者确认 | 已确认 |
 ```
 
-- 映射用于参与者标签、索引和分析说明，不静默改写 `📎 原话`。
+- 映射用于参与者标签、索引和分析说明，不静默改写单句点睛引文。
 - 变体撞名、数字连读或无法消歧时保持未知。
 - 表外疑似人名写入 `unconfirmed-names.md`，记录疑似词、原文上下文和证据位置；等待使用者确认，不自动修改知识库或人物档案。
 
@@ -78,7 +78,7 @@ manifest 至少记录：
 python3 scripts/split_recording_md.py raw/transcript.md --out-dir chunks --max-chars 8000
 ```
 
-脚本会创建 chunk 和 manifest。每次只读取：当前 chunk、对应说话人映射、`extraction-rules.md` 和 `output-contract.md`。
+脚本会创建 chunk 和 manifest。每次只读取：当前 chunk、对应说话人映射、`extraction-rules.md` 和 `output-contract.md`。**单块（6,000–8,000 字）严格只提 0–3 条真正高信噪比的条目**（纯寒暄、点菜交通、外部讲授或重复确认直接输出空模板，绝不硬凑）。
 
 单块完成后立即写 `chunk_NNN.distilled.md` 并把 manifest 状态改为 `distilled`。不要等所有 chunk 做完后才保存。
 
@@ -148,7 +148,7 @@ python3 scripts/validate_distillation.py final.md --manifest chunks/manifest.jso
 - 所有应处理 chunk 都存在 `.distilled.md`；
 - chunk 不少于 3 时，isolation 契约完整，每个非跳过 chunk 都有隔离执行记录；
 - 栏目顺序正确且不重复；
-- 素材条目都有证据位置和原话；
+- 素材条目都有精确证据位置，每条最多 1 句点睛引文（金句类必留 1 句），严禁残留多轮对话摘抄与八股火花块；每日模式素材总条目不超过 20 条；
 - 待办表只在最后栏目出现；
 - 没有“说话人 N”残留被当成已确认姓名；
 - 没有 U+FFFD 乱码。

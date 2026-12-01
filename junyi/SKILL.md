@@ -22,8 +22,10 @@ description: 君一 Skills 导航。仅在用户显式调用 /junyi、$junyi、�
 | 通过追问想清楚体验、情绪、矛盾或选择 | `junyi-deep-dialogue` |
 | 主动要求挑刺、找漏洞、做魔鬼代言人评审 | `junyi-po-leng-shui` |
 | 转换、分块、索引或归档大文档 | `junyi-doc-reader` |
-| 从短记录、每日录音或超长录音中提炼真实内容、证据、原则和待办 | `junyi-content-distiller` |
-| 把真实素材、观点或草稿写成微信公众号长文，或续写、改稿、终审 | `wechat-article-writer` |
+| 从短记录、每日录音或超长录音中提炼高信噪比素材索引（15–20 条）、核心事件、原则和待办 | `junyi-content-distiller` |
+| 从访谈、自然讲话、朋友圈、公众号原文或截图反推六维个人表达说明书（表达 DNA） | `junyi-expression-dna` |
+| 把真实素材、观点或草稿写成微信公众号贴图短文/长文，或按模板排成微信 HTML | `wechat-article-writer` |
+| 把当日录音、蒸馏索引或真实素材写成微信朋友圈（支持趁热回源、日常/商业双轨、局部改稿与去 AI 味快检） | `junyi-moments-writer` |
 | 把课程、文章、书、访谈或长材料转成自己的理解、边界和实验 | `junyi-learning-distiller` |
 | 从默认功能骨架快速新建知识库、重新评估旧分类、归档新内容，或只读诊断已有知识库 | `junyi-vault` |
 | 记住重要的人、按明确承诺和已确认阶段提醒跟进，看清自己的心力流向 | `junyi-relationship-manager` |
@@ -55,7 +57,9 @@ description: 君一 Skills 导航。仅在用户显式调用 /junyi、$junyi、�
 - 季度中途跨过年龄边界：当前季度仍使用开始日对应 Skill；下一季度再重新路由，不中途切换方法。
 - 已有大文档，只需要转换、索引或归档：直接走 `junyi-doc-reader`。
 - 要从生活、录音或日常记录中找内容素材：走 `junyi-content-distiller`；它不代替外部课程学习蒸馏。
-- 已有真实素材或草稿，要形成微信公众号长文、继续改稿或做发布前终审：直接走 `wechat-article-writer`。若先用 `junyi-content-distiller` 提炼素材，只把已确认的事实与来源交给文章 Skill；完整成稿前必须具备最小配置和至少一篇授权全文范本，未经明确授权不自动发布。
+- 要先提取自己或指定作者的表达风格、消除 AI 味：走 `junyi-expression-dna`，产出的《个人表达说明书》可直接挂进 `junyi-moments-writer` 与 `wechat-article-writer`。
+- 内容四件套最短链：`junyi-content-distiller`（找真材实料）→ `junyi-expression-dna`（定个人语感）→ `junyi-moments-writer`（趁热回源出朋友圈）或 `wechat-article-writer`（先试写再展开公众号）。只调用当前缺少的一步，不强迫从头重跑。
+- 已有真实素材或草稿，要形成微信公众号长文、继续改稿或排成微信 HTML：直接走 `wechat-article-writer`。若先用 `junyi-content-distiller` 提炼素材，动笔前须按时间戳回查原稿；完整成稿前必须具备最小配置和至少一篇授权全文范本，未经明确授权不自动发布。
 - 要消化外部课程、文章、书或访谈：走 `junyi-learning-distiller`；它不把来源观点冒充自己的结论。
 - 要从零搭知识库：`junyi-vault` 从四项默认能力开始，用 2 个必答问题、1 个隐私选答和 3 个真实材料测试有限调整；已有结构先映射和诊断，不强制重建；确认结构仍有效且只需放新内容时使用归档模式。
 - 从零建立个人 IP 战略：直接走 `junyi-positioning`；需要独立研究小红书对标时，再走 `junyi-xhs-benchmark`。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "朋友圈写作"
+  short_description: "从当日录音、蒸馏索引或真实素材写出像你本人的微信朋友圈，内置读者收获门、商业四护栏与去 AI 味快检"
+  default_prompt: "使用 $junyi-moments-writer 基于我的真实素材、录音逐字稿或蒸馏索引（以及可选的个人表达说明书和本人旧帖）起草、改稿或审阅微信朋友圈；先过读者收获门并执行去 AI 味底线快检。"

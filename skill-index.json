@@ -2,19 +2,19 @@
   "name": "君一的 AI 协作 Skills",
   "repository": "junyi-skills",
   "entrypoint": "junyi",
-  "version": "1.10.0",
-  "public_release_version": "1.10.0",
+  "version": "1.11.0",
+  "public_release_version": "1.11.0",
   "catalog_scope": "public-release",
-  "updated_at": "2026-09-09",
+  "updated_at": "2026-12-01",
   "license": "CC-BY-NC-4.0",
-  "public_skill_count": 22,
-  "official_skill_count": 22,
+  "public_skill_count": 24,
+  "official_skill_count": 24,
   "skills": [
     {
       "name": "junyi",
       "category": "君一 Skills 导航",
       "path": "junyi",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "maturity": "已发布",
       "role": "根据真实任务、已有证据与当前阶段，选择最合适的 Skill 或最短调用链"
     },
@@ -22,24 +22,24 @@
       "name": "junyi-deep-dialogue",
       "category": "理解自己，形成判断",
       "path": "junyi-deep-dialogue",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "maturity": "已发布",
-      "role": "通过苏格拉底式追问把体验转化为自己的判断"
+      "role": "通过一次一问支持自我探索（100% 原话觉知日记）或创作访谈（思考过程回放与六问阅读顺序交接）"
     },
     {
       "name": "junyi-po-leng-shui",
       "category": "理解自己，形成判断",
       "path": "junyi-po-leng-shui",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "maturity": "已发布",
-      "role": "只有用户明确说出触发词时才进行反谄媚与魔鬼代言人评审"
+      "role": "只有用户明确说出触发词时才进行反谄媚与魔鬼代言人评审，严守对事不对人与事实边界"
     },
     {
       "name": "junyi-growth-spark-recorder",
       "category": "理解孩子，支持成长",
       "path": "junyi-growth-spark-recorder",
       "version": "2.0.0",
-      "maturity": "已随仓库 v1.9.0 发布／客观门禁、三端隔离发现、真实片段两轮盲测、作者三端生产切换与回退复跑通过",
+      "maturity": "已发布／支持分孩子独立目录路由与三端生产切换通过",
       "role": "把真实亲子片段整理为证据受控的记录、发展观察和模型复盘，并把分析、事件保存、长期档案更新与对外分享分开授权"
     },
     {
@@ -47,24 +47,40 @@
       "category": "理解自己，形成判断",
       "path": "junyi-doc-reader",
       "version": "1.1.0",
-      "maturity": "本地验证通过／待公开发布",
+      "maturity": "已发布",
       "role": "转换、分块、索引和归档大文档"
     },
     {
       "name": "junyi-content-distiller",
       "category": "沉淀经验，长成事业",
       "path": "junyi-content-distiller",
+      "version": "2.0.0",
+      "maturity": "已发布／33 项回归测试通过（高信噪比瘦身版）",
+      "role": "从短记录、每日录音和超长录音提炼 3 分钟清爽读完的高信噪比素材索引（全天严控 15–20 条）、每日核心事件、情绪地图与待办，凭精确时间戳回查原文"
+    },
+    {
+      "name": "junyi-expression-dna",
+      "category": "沉淀经验，长成事业",
+      "path": "junyi-expression-dna",
       "version": "1.0.0",
-      "maturity": "已发布／29 项测试通过",
-      "role": "从短记录、每日录音和超长录音提炼事件、证据、内容素材、原则与待办"
+      "maturity": "已发布／支持访谈口语模式与多平台书面六维提取",
+      "role": "从指定作者的访谈、自然讲话、朋友圈、公众号原文或截图按六维提取带原文依据的个人表达说明书与写作参考卡"
     },
     {
       "name": "wechat-article-writer",
       "category": "沉淀经验，长成事业",
       "path": "wechat-article-writer",
-      "version": "2.0.0",
-      "maturity": "本机活动组合验收通过；尚未随公开仓库 Release 发布，市场效果待真实任务验证",
-      "role": "以 orchestrated 或 standalone 模式完成公众号贴图短文／长文、大纲、局部改稿、标题兑现与发布前终审"
+      "version": "2.1.0",
+      "maturity": "已发布／支持先试写再展开、审稿交接与 layout_only 微信 HTML 排版",
+      "role": "读取作者表达材料与范本，先试写确认再展开公众号贴图短文或长文，支持现稿按作者模板排成微信 HTML"
+    },
+    {
+      "name": "junyi-moments-writer",
+      "category": "沉淀经验，长成事业",
+      "path": "junyi-moments-writer",
+      "version": "1.0.0",
+      "maturity": "已发布／7 项确定性快检回归测试通过",
+      "role": "从当日录音、蒸馏索引或真实素材写出像本人一样的微信朋友圈，支持趁热回源出稿、日常/商业双轨、局部改稿、只读审稿与去 AI 味确定性快检"
     },
     {
       "name": "junyi-learning-distiller",
@@ -79,7 +95,7 @@
       "category": "理解自己，形成判断",
       "path": "junyi-vault",
       "version": "1.1.0",
-      "maturity": "已发布／15 项安全测试与 25 项默认骨架／旧库情境测试通过",
+      "maturity": "已发布／支持默认四区骨架与课程十区开通模式",
       "role": "从默认功能骨架出发，用 2＋1 个问题和 3 个真实材料形成可调整的分类，或安全归档、诊断和重整既有知识库"
     },
     {
@@ -94,8 +110,8 @@
       "name": "junyi-positioning",
       "category": "沉淀经验，长成事业",
       "path": "junyi-positioning",
-      "version": "0.4.1",
-      "maturity": "1次真人全流程实测＋1次独立陌生创作者前向测试／B00—B11 结构／14 项回归测试",
+      "version": "0.5.0",
+      "maturity": "已发布／新增业务证据六步链、四类角色拆分与选题反向校验",
       "role": "用最轻合适模式形成候选定位卡、诊断定位，或建立和迭代唯一的 B00—B11 证据型 IP 战略书"
     },
     {
@@ -174,9 +190,9 @@
       "name": "junyi-relationship-manager",
       "category": "理解自己，形成判断",
       "path": "junyi-relationship-manager",
-      "version": "1.1.0",
-      "maturity": "已发布／6 项校验与 3 组独立前向情境",
-      "role": "基于用户事实安全记录重要的人，以稳定人物 ID 管理同名档案、承诺和跟进；本地可查询与报告，进阶可双写飞书三表并启用自动提醒"
+      "version": "1.2.0",
+      "maturity": "已发布／新增只读会前回看、善意三门槛与四层互动去重",
+      "role": "基于用户事实安全记录重要的人，支持只读会前回看与本地跟进报告，进阶可双写飞书三表并启用自动提醒"
     },
     {
       "name": "junyi-ai-weekly-review",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the public content-distillation contract and optional resume manifest."""
+"""Validate the public content-distillation v2 contract and optional resume manifest."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ ORDER = [
 ]
 ITEM_SECTIONS = set(ORDER[2:9])
 ISOLATED_MODES = {"isolated-worker", "fresh-session"}
+MAX_DAILY_ITEMS = 20
 
 
 def heading_blocks(text: str) -> list[tuple[str, str]]:
@@ -44,10 +45,14 @@ def item_blocks(block: str) -> list[str]:
     return result
 
 
-def validate_text(text: str, daily: bool = False) -> list[str]:
+def validate_text(text: str, daily: bool = False, max_daily_items: int = MAX_DAILY_ITEMS) -> list[str]:
     errors: list[str] = []
     if "\ufffd" in text:
         errors.append("contains U+FFFD replacement characters")
+    if "内容火花补充" in text:
+        errors.append("contains forbidden boilerplate block: 内容火花补充")
+    if re.search(r"📎\s*\*{0,2}(?:关键对话原话|原话)\*{0,2}", text):
+        errors.append("contains forbidden multi-turn quote label (use at most 1 punchy blockquote line)")
 
     blocks = heading_blocks(text)
     names = [name for name, _ in blocks]
@@ -66,6 +71,7 @@ def validate_text(text: str, daily: bool = False) -> list[str]:
                 errors.append(f"daily mode missing required section: {required}")
 
     block_map = {name: block for name, block in blocks}
+    total_items = 0
     for name in ITEM_SECTIONS:
         if name not in block_map:
             continue
@@ -73,6 +79,7 @@ def validate_text(text: str, daily: bool = False) -> list[str]:
         if not items:
             errors.append(f"section has no numbered items: {name}")
             continue
+        total_items += len(items)
         expected = list(range(1, len(items) + 1))
         actual = [int(re.match(r"^####\s+(\d+)\.", item).group(1)) for item in items]
         if actual != expected:
@@ -80,11 +87,17 @@ def validate_text(text: str, daily: bool = False) -> list[str]:
         for index, item in enumerate(items, start=1):
             if not re.search(r"^\*\*证据位置\*\*[:：]", item, re.MULTILINE):
                 errors.append(f"{name} item {index} missing evidence position")
-            if "📎 **原话**" not in item:
-                errors.append(f"{name} item {index} missing original quote block")
-            quote_pos = item.find("📎 **原话**")
-            if quote_pos >= 0 and not re.search(r"^>\s*\S+", item[quote_pos:], re.MULTILINE):
-                errors.append(f"{name} item {index} has no blockquote after original quote label")
+            quote_lines = [
+                line for line in item.splitlines()
+                if re.match(r"^>\s*\S+", line.strip())
+            ]
+            if len(quote_lines) > 1:
+                errors.append(f"{name} item {index} has {len(quote_lines)} quote lines (max 1 punchy quote allowed)")
+            if name == "🔥 金句" and len(quote_lines) < 1:
+                errors.append(f"{name} item {index} must include 1 punchy quote line")
+
+    if daily and total_items > max_daily_items:
+        errors.append(f"daily mode exceeds max material items ({total_items} > {max_daily_items})")
 
     if re.search(r"说话人\s*\d+", text):
         errors.append("contains unresolved speaker-number labels")
@@ -179,7 +192,8 @@ def validate_manifest(manifest_path: Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
-    parser.add_argument("--daily", action="store_true", help="Require daily-only sections")
+    parser.add_argument("--daily", action="store_true", help="Require daily-only sections and enforce daily item cap")
+    parser.add_argument("--max-daily-items", type=int, default=MAX_DAILY_ITEMS, help="Max material items in daily mode")
     parser.add_argument("--manifest", type=Path)
     args = parser.parse_args()
 
@@ -189,7 +203,7 @@ def main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
-    errors = validate_text(text, daily=args.daily)
+    errors = validate_text(text, daily=args.daily, max_daily_items=args.max_daily_items)
     if args.manifest:
         errors.extend(validate_manifest(args.manifest))
 
