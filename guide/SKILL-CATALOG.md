@@ -53,7 +53,8 @@
 |---|---|---|---|
 | 把课程、文章、书或访谈真正学会 | [`junyi-learning-distiller`](../junyi-learning-distiller/SKILL.md) | 外部材料与想解决的学习问题 | 来源主张、自己的理解、迁移边界和行动实验 |
 | 转换、分块、索引或归档大文档 | [`junyi-doc-reader`](../junyi-doc-reader/SKILL.md) | Word、PDF、TXT、Markdown 或支持的云文档 | 结构化 Markdown、分块索引和归档结果 |
-| 新建、重新整理、归档或诊断知识库 | [`junyi-vault`](../junyi-vault/SKILL.md) | 2 项长期责任／检索回答、3 个真实材料示例、隐私选答及现有目录 | 默认功能骨架上有限调整的文件夹方案、归档预览或旧库诊断 |
+| 在新建或空白文件夹快速初始化个人 AI 工作台 | [`junyi-workbench-starter`](../junyi-workbench-starter/SKILL.md) | 一个新建或空白目录，以及对 3 个大白话问题的简短回答 | 排他创建 `USER.md`、`CLAUDE.md`、`AGENTS.md`、`00｜工作台入口.md`、3–6 个顶层目录与首个真实项目 `README.md` |
+| 已有非空知识库需要体检重整、只做分类设计或归档笔记 | [`junyi-vault`](../junyi-vault/SKILL.md) | 2 项长期责任／检索回答、3 个真实材料示例、隐私选答及现有目录 | 默认功能骨架上有限调整的文件夹方案、归档预览或旧库诊断 |
 | 通过追问想清楚体验、情绪、矛盾或选择 | [`junyi-deep-dialogue`](../junyi-deep-dialogue/SKILL.md) | 一个真实问题和愿意回答的当前体验 | 逐层追问、自己的判断和可选觉知记录 |
 | 明确要求挑刺、找漏洞或做魔鬼代言人评审 | [`junyi-po-leng-shui`](../junyi-po-leng-shui/SKILL.md) | 已有方案、决定或文稿，以及希望挑战的位置 | 关键漏洞、反证、失败风险和优先修改项 |
 | 记住每一个重要的人、兑现承诺，看清自己的心力流向 | [`junyi-relationship-manager`](../junyi-relationship-manager/SKILL.md) | 你和某人的交流片段、明确事实与承诺；首次在 Git 项目中使用时需确认私人保存路径 | 有来源标记且支持同名消歧的关系档案、本地跟进与关系报告；进阶可配置飞书三表和自动提醒 |
@@ -65,7 +66,7 @@
 |---|---|---|---|
 | 把录音、日记或聊天记录提炼成 3 分钟读完的高信噪比素材索引 | [`junyi-content-distiller`](../junyi-content-distiller/SKILL.md) | 原始记录；有条件时提供说话人和时间戳 | 严控 15–20 条的高信噪比索引、事件、情绪、原则与待办，凭时间戳回查原文 |
 | 从访谈录音、朋友圈或公众号原文提取个人表达 DNA | [`junyi-expression-dna`](../junyi-expression-dna/SKILL.md) | 指定作者的访谈逐字稿、自然讲话、旧文章或朋友圈原文/截图 | 按六维整理的《个人表达说明书（候选）》与可直接喂给写作 Skill 的参考卡 |
-| 把真实素材、观点或草稿写成微信公众号贴图短文/长文，或按模板排成微信 HTML | [`wechat-article-writer`](../wechat-article-writer/SKILL.md) | 真实素材或草稿；作者写作配置与授权全文范本 | 先试写确认再展开的公众号正文、标题与配图规划、以及按模板渲染的微信 HTML |
+| 把真实素材、观点或草稿写成微信公众号贴图短文/长文，或按模板排成微信 HTML | [`wechat-article-writer`](../wechat-article-writer/SKILL.md) | 真实素材或草稿；长期作者配置，或本轮直接提供至少 1 篇本人原创完整旧文作为风格参考 | 先试写确认再展开的公众号正文、标题与配图规划、以及按模板渲染的微信 HTML |
 | 把当日录音、蒸馏索引或真实素材趁热写成微信朋友圈 | [`junyi-moments-writer`](../junyi-moments-writer/SKILL.md) | 原始逐字稿/蒸馏索引或单条素材；可选个人表达说明书与 1–2 条同型本人旧帖 | 过读者收获门与商业四护栏的朋友圈正文、来源索引与去 AI 味确定性快检 |
 | 先沉淀候选定位卡，或建立、审核、迭代个人 IP 战略 | [`junyi-positioning`](../junyi-positioning/SKILL.md) | 已有访谈或经历；完整模式再补用户证据、内容数据、产品与边界 | 候选定位卡、聚焦诊断，或定位决定、证据缺口、验证计划和完整《IP 战略书》 |
 | 发现并核验小红书对标 | [`junyi-xhs-benchmark`](../junyi-xhs-benchmark/SKILL.md) | 定位、目标用户、内容与商业路径 | 候选池、核验、分层、评分、排除理由和使用建议 |

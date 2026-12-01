@@ -2,19 +2,19 @@
   "name": "君一的 AI 协作 Skills",
   "repository": "junyi-skills",
   "entrypoint": "junyi",
-  "version": "1.11.1",
-  "public_release_version": "1.11.1",
+  "version": "1.12.0",
+  "public_release_version": "1.12.0",
   "catalog_scope": "public-release",
   "updated_at": "2026-12-01",
   "license": "CC-BY-NC-4.0",
-  "public_skill_count": 24,
-  "official_skill_count": 24,
+  "public_skill_count": 25,
+  "official_skill_count": 25,
   "skills": [
     {
       "name": "junyi",
       "category": "君一 Skills 导航",
       "path": "junyi",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "maturity": "已发布",
       "role": "根据真实任务、已有证据与当前阶段，选择最合适的 Skill 或最短调用链"
     },
@@ -70,9 +70,9 @@
       "name": "wechat-article-writer",
       "category": "沉淀经验，长成事业",
       "path": "wechat-article-writer",
-      "version": "2.1.1",
-      "maturity": "已发布／含 HTML 允许列表校验与 layout_profile 最小示例（29 项回归测试通过）",
-      "role": "读取作者表达材料与范本，先试写确认再展开公众号贴图短文或长文，支持现稿按可信本地模板排成微信 HTML"
+      "version": "2.2.0",
+      "maturity": "已发布／支持对话内直贴原文快速试跑、先试写再展开与微信 HTML 排版（29 项回归测试通过）",
+      "role": "读取作者表达配置或本轮直贴完整旧文，先试写确认语气再展开公众号贴图短文或长文，支持现稿按可信本地模板排成微信 HTML"
     },
     {
       "name": "junyi-moments-writer",
@@ -89,6 +89,14 @@
       "version": "1.0.0",
       "maturity": "已发布／7 项测试通过",
       "role": "把外部材料转成来源证据、自己的理解、迁移边界与小实验"
+    },
+    {
+      "name": "junyi-workbench-starter",
+      "category": "理解自己，形成判断",
+      "path": "junyi-workbench-starter",
+      "version": "1.0.0",
+      "maturity": "已发布／9 项只新增安全初始化回归测试通过",
+      "role": "免预建配置文件，通过 3 个大白话问题在空白或新建目录快速生成 USER.md、CLAUDE.md、AGENTS.md、最小目录与首个真实项目 README.md"
     },
     {
       "name": "junyi-vault",

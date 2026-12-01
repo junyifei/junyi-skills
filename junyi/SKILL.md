@@ -27,7 +27,8 @@ description: 君一 Skills 导航。仅在用户显式调用 /junyi、$junyi、�
 | 把真实素材、观点或草稿写成微信公众号贴图短文/长文，或按模板排成微信 HTML | `wechat-article-writer` |
 | 把当日录音、蒸馏索引或真实素材写成微信朋友圈（支持趁热回源、日常/商业双轨、局部改稿与去 AI 味快检） | `junyi-moments-writer` |
 | 把课程、文章、书、访谈或长材料转成自己的理解、边界和实验 | `junyi-learning-distiller` |
-| 从默认功能骨架快速新建知识库、重新评估旧分类、归档新内容，或只读诊断已有知识库 | `junyi-vault` |
+| 从空白文件夹快速初始化个人 AI 工作台（生成 `USER.md`、`CLAUDE.md`、最小目录与首个真实项目 `README.md`） | `junyi-workbench-starter` |
+| 只需要设计知识库文件夹分类、只读诊断乱掉的旧 Obsidian 或安全归档新笔记 | `junyi-vault` |
 | 记住重要的人、按明确承诺和已确认阶段提醒跟进，看清自己的心力流向 | `junyi-relationship-manager` |
 | 复盘这一周和各个 AI 的协作，沉淀成周报和内容素材 | `junyi-ai-weekly-review` |
 | 记录孩子的具体片段并做发展观察与模型复盘 | `junyi-growth-spark-recorder` |
@@ -59,9 +60,9 @@ description: 君一 Skills 导航。仅在用户显式调用 /junyi、$junyi、�
 - 要从生活、录音或日常记录中找内容素材：走 `junyi-content-distiller`；它不代替外部课程学习蒸馏。
 - 要先提取自己或指定作者的表达风格、消除 AI 味：走 `junyi-expression-dna`，产出的《个人表达说明书》可直接挂进 `junyi-moments-writer` 与 `wechat-article-writer`。
 - 内容四件套最短链：`junyi-content-distiller`（找真材实料）→ `junyi-expression-dna`（定个人语感）→ `junyi-moments-writer`（趁热回源出朋友圈）或 `wechat-article-writer`（先试写再展开公众号）。只调用当前缺少的一步，不强迫从头重跑。
-- 已有真实素材或草稿，要形成微信公众号长文、继续改稿或排成微信 HTML：直接走 `wechat-article-writer`。若先用 `junyi-content-distiller` 提炼素材，动笔前须按时间戳回查原稿；完整成稿前必须具备最小配置和至少一篇授权全文范本，未经明确授权不自动发布。
+- 已有真实素材或草稿，要形成微信公众号长文、继续改稿或排成微信 HTML：直接走 `wechat-article-writer`。支持读取长期配置，也支持在本轮直接贴至少 1 篇本人完整原文作为临时风格参考快速试跑；未经明确授权不自动发布。
 - 要消化外部课程、文章、书或访谈：走 `junyi-learning-distiller`；它不把来源观点冒充自己的结论。
-- 要从零搭知识库：`junyi-vault` 从四项默认能力开始，用 2 个必答问题、1 个隐私选答和 3 个真实材料测试有限调整；已有结构先映射和诊断，不强制重建；确认结构仍有效且只需放新内容时使用归档模式。
+- 想从空白目录搭起一套让 Claude Code / Codex 跨窗口记住你的个人 AI 工作台：走 `junyi-workbench-starter`（仅限空目录或新目录）；若已有非空 Obsidian 需要做目录体检、重整或日常归档，走 `junyi-vault`。
 - 从零建立个人 IP 战略：直接走 `junyi-positioning`；需要独立研究小红书对标时，再走 `junyi-xhs-benchmark`。
 - 建个人官网：已有完整《IP战略书》时直接走 `junyi-personal-website`；定位仍不清楚时先走 `junyi-positioning`。官网 Skill 自己判断静态站、内容站或应用，不默认堆框架。
 - 长期个人材料路径：`junyi-content-distiller` → `junyi-learning-distiller` → `junyi-vault`；只调用当前缺少的一步，不强迫重跑全链。

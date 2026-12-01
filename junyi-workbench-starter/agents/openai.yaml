@@ -1,0 +1,4 @@
+interface:
+  display_name: "个人 AI 工作台轻量开通"
+  short_description: "免预建配置文件，通过 3 个大白话问题在空白目录快速生成 USER.md、CLAUDE.md、最小目录与首个真实项目 README"
+  default_prompt: "使用 $junyi-workbench-starter 帮我在指定的新建或空白文件夹下初始化个人 AI 工作台：先确认空白目标目录，再用 3 个大白话问题生成预览计划，经我确认后创建并给我跨窗口验收口令。"
