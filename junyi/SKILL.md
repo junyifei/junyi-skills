@@ -29,8 +29,9 @@ description: 君一 Skills 导航。仅在用户显式调用 /junyi、$junyi、�
 | 把课程、文章、书、访谈或长材料转成自己的理解、边界和实验 | `junyi-learning-distiller` |
 | 从空白文件夹快速初始化个人 AI 工作台（生成 `USER.md`、`CLAUDE.md`、最小目录与首个真实项目 `README.md`） | `junyi-workbench-starter` |
 | 只需要设计知识库文件夹分类、只读诊断乱掉的旧 Obsidian 或安全归档新笔记 | `junyi-vault` |
-| 记住重要的人、按明确承诺和已确认阶段提醒跟进，看清自己的心力流向 | `junyi-relationship-manager` |
+| 记住重要的人、管理黄金 6 栏客户与关系档案、会前只读回看及跟进提醒 | `junyi-relationship-manager` |
 | 复盘这一周和各个 AI 的协作，沉淀成周报和内容素材 | `junyi-ai-weekly-review` |
+| 基于跨期一手证据做儿童去父母滤镜天赋评估、亲子合盘与五年战略预判 | `junyi-child-talent-profiler` |
 | 记录孩子的具体片段并做发展观察与模型复盘 | `junyi-growth-spark-recorder` |
 | 首次收集、导入、补充或审核家庭成长 Agent 的全年底座资料 | `junyi-child-annual-intake` |
 | 计划日期为 0—35 月龄，全年资料已通过校验，要生成全年判断底座 | `junyi-infant-annual-plan` |

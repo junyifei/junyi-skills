@@ -1,0 +1,5 @@
+interface:
+  display_name: "儿童天赋去滤镜评估"
+  short_description: "用第一性原理和一手原始证据，给孩子做去滤镜天赋评估与亲子合盘"
+  brand_color: "#F4572A"
+  default_prompt: "Use $junyi-child-talent-profiler to analyze my child's first-hand evidence without flattering bias. Ask clarifying factual questions first if transcripts are not provided."

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate junyi-relationship-manager v2 Markdown profiles with stdlib only."""
+"""Validate junyi-relationship-manager v3 (Golden 6 Sections) Markdown profiles with stdlib only."""
 
 from __future__ import annotations
 
@@ -8,15 +8,23 @@ import json
 import re
 import sys
 import tempfile
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
 
-SCHEMA = "junyi-relationship/v2"
+SCHEMA = "junyi-relationship/v3"
 PERSON_ID = re.compile(r"^person_\d{8}_[a-z0-9]{8}$")
-ALLOWED_TIERS = {"lite", "full"}
 ALLOWED_STAGES = {"待确认", "认识", "熟悉", "信任", "深度", "核心"}
+ALLOWED_COMMERCIAL_STATUS = {
+    "待确认",
+    "无商业需求",
+    "在谈商机A",
+    "在谈商机B",
+    "在谈商机C",
+    "已成交老客",
+}
 ALLOWED_SOURCES = {"unknown", "user_fact", "system_rule_new_contact"}
 REQUIRED_FIELDS = {
     "schema_version",
@@ -24,17 +32,26 @@ REQUIRED_FIELDS = {
     "姓名",
     "身份标识",
     "身份标识来源",
-    "档案级别",
     "圈层",
     "圈层来源",
     "亲密度",
     "亲密度来源",
+    "商业跟进状态",
+    "商业跟进状态来源",
     "关系阶段",
     "关系阶段来源",
+    "下次跟进日",
     "最近更新",
 }
-LITE_SECTIONS = {"基本信息", "当前状态", "互动时间线", "当前需求", "待跟进"}
-FULL_SECTIONS = LITE_SECTIONS | {"我的期待", "素材库", "关系里程碑"}
+GOLDEN6_ORDER = [
+    "基本信息",
+    "关系与商业现状",
+    "TA 在乎什么与当前需求",
+    "关键原话库",
+    "互动时间线",
+    "善意人情与待办承诺",
+]
+HEADING_PREFIX = re.compile(r"^(?:[1-6][.、\s]+|[①②③④⑤⑥]\s*)")
 UNSAFE_FILENAME = re.compile(r"[/\\\x00-\x1f]")
 DESIRE_WORDS = re.compile(r"希望|期待|想保持|想以后|愿望")
 COMMITMENT_WORDS = re.compile(r"答应|承诺|约好|计划(?:在|于)|会在|要在|提醒我")
@@ -81,7 +98,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str, list[str]]:
         key = key.strip()
         if key in metadata:
             errors.append(f"frontmatter 字段重复：{key}")
-        metadata[key] = value.strip().strip('"\'')
+        metadata[key] = value.strip().strip("\"'")
     return metadata, "\n".join(lines[end + 1 :]), errors
 
 
@@ -104,33 +121,46 @@ def valid_iso_date(raw: str | None) -> bool:
         return False
 
 
-def section_names(body: str) -> set[str]:
-    return {
-        match.group(1).strip()
-        for match in re.finditer(r"^##\s+(.+?)\s*$", body, flags=re.MULTILINE)
-    }
+def normalize_heading(raw_heading: str) -> str:
+    return HEADING_PREFIX.sub("", raw_heading.strip()).strip()
 
 
-def validate_followup_semantics(body: str) -> list[str]:
+def extract_h2_sections(body: str) -> tuple[list[str], dict[str, str]]:
+    matches = list(re.finditer(r"^##\s+(.+?)\s*$", body, flags=re.MULTILINE))
+    names: list[str] = []
+    content_map: dict[str, str] = {}
+    for idx, match in enumerate(matches):
+        norm = normalize_heading(match.group(1))
+        names.append(norm)
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(body)
+        content_map.setdefault(norm, body[match.end() : end].strip())
+    return names, content_map
+
+
+def validate_followup_semantics(section_text: str) -> list[str]:
     errors: list[str] = []
-    in_followups = False
     status: str | None = None
-    for raw_line in body.splitlines():
+    for raw_line in section_text.splitlines():
         line = raw_line.strip()
-        if line == "## 待跟进":
-            in_followups = True
-            status = None
-            continue
-        if in_followups and line.startswith("## "):
-            break
-        if not in_followups:
-            continue
-        if line.startswith("- 状态："):
-            status = line.split("：", 1)[1].strip()
-        elif line.startswith("- 承诺原文：") and status == "open":
-            promise = line.split("：", 1)[1].strip()
+        if line.startswith("- 状态：") or line.startswith("- 状态:"):
+            status = re.split(r"[：:]", line, maxsplit=1)[1].strip()
+        elif (line.startswith("- 承诺原文：") or line.startswith("- 承诺原文:")) and status == "open":
+            promise = re.split(r"[：:]", line, maxsplit=1)[1].strip()
             if DESIRE_WORDS.search(promise) and not COMMITMENT_WORDS.search(promise):
-                errors.append("“希望/期待/想保持”是关系意向，不能标为 open 承诺")
+                errors.append("“希望/期待/想保持”属于关系意向，不能标为 open 待办承诺")
+    return errors
+
+
+def validate_quote_verification(quotes_text: str) -> list[str]:
+    errors: list[str] = []
+    cleaned = re.sub(r"<!--.*?-->", "", quotes_text, flags=re.DOTALL)
+    for raw_line in cleaned.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("- 暂无"):
+            continue
+        if re.search(r"speaker_unverified|说话人未核[验实]", line):
+            errors.append("说话人未核验（speaker_unverified）的录音片段不得写入关键原话库")
+            break
     return errors
 
 
@@ -141,6 +171,9 @@ def validate_file(path: Path) -> Result:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         return Result(path, None, [f"无法读取 UTF-8 文件：{exc}"], [])
+
+    if "\ufffd" in text:
+        errors.append("文件包含 U+FFFD 乱码字符")
 
     metadata, body, parse_errors = parse_frontmatter(text)
     errors.extend(parse_errors)
@@ -167,11 +200,13 @@ def validate_file(path: Path) -> Result:
     if not metadata.get("身份标识"):
         errors.append("身份标识不能为空；未知时写待确认")
 
-    tier = metadata.get("档案级别")
-    if tier not in ALLOWED_TIERS:
-        errors.append("档案级别必须是 lite 或 full")
-
-    for field in ("身份标识来源", "圈层来源", "亲密度来源", "关系阶段来源"):
+    for field in (
+        "身份标识来源",
+        "圈层来源",
+        "亲密度来源",
+        "商业跟进状态来源",
+        "关系阶段来源",
+    ):
         source = metadata.get(field)
         if source not in ALLOWED_SOURCES:
             errors.append(f"{field} 必须是 unknown、user_fact 或 system_rule_new_contact")
@@ -180,14 +215,14 @@ def validate_file(path: Path) -> Result:
     identity_source = metadata.get("身份标识来源")
     if identity == "待确认" and identity_source != "unknown":
         errors.append("身份标识为待确认时，身份标识来源必须是 unknown")
-    if identity not in (None, "待确认") and identity_source != "user_fact":
+    if identity not in (None, "", "待确认") and identity_source != "user_fact":
         errors.append("已填写身份标识必须来自 user_fact")
 
     circle = metadata.get("圈层")
     circle_source = metadata.get("圈层来源")
     if circle == "待确认" and circle_source != "unknown":
         errors.append("圈层为待确认时，圈层来源必须是 unknown")
-    if circle not in (None, "待确认") and circle_source != "user_fact":
+    if circle not in (None, "", "待确认") and circle_source != "user_fact":
         errors.append("已填写圈层必须来自 user_fact")
 
     closeness = parse_closeness(metadata.get("亲密度"))
@@ -198,6 +233,17 @@ def validate_file(path: Path) -> Result:
         errors.append("亲密度未知时，亲密度来源必须是 unknown")
     elif isinstance(closeness, int) and closeness_source != "user_fact":
         errors.append("已填写亲密度必须来自 user_fact")
+
+    comm_status = metadata.get("商业跟进状态")
+    comm_source = metadata.get("商业跟进状态来源")
+    if comm_status not in ALLOWED_COMMERCIAL_STATUS:
+        errors.append(
+            "商业跟进状态必须是 待确认、无商业需求、在谈商机A、在谈商机B、在谈商机C 或 已成交老客"
+        )
+    elif comm_status == "待确认" and comm_source != "unknown":
+        errors.append("商业跟进状态为待确认时，商业跟进状态来源必须是 unknown")
+    elif comm_status != "待确认" and comm_source != "user_fact":
+        errors.append("已确认的商业跟进状态必须来自 user_fact，禁止系统自行猜测")
 
     stage = metadata.get("关系阶段")
     stage_source = metadata.get("关系阶段来源")
@@ -210,22 +256,33 @@ def validate_file(path: Path) -> Result:
     elif stage not in {"待确认", "认识"} and stage_source != "user_fact":
         errors.append("熟悉及以上阶段必须来自 user_fact")
 
+    next_followup = metadata.get("下次跟进日")
+    if next_followup not in (None, "", "null") and not valid_iso_date(next_followup):
+        errors.append("下次跟进日必须是 null 或有效 YYYY-MM-DD 日期")
+
     if not valid_iso_date(metadata.get("最近更新")):
         errors.append("最近更新必须是有效 YYYY-MM-DD 日期")
 
-    sections = section_names(body)
-    required_sections = FULL_SECTIONS if tier == "full" else LITE_SECTIONS
-    missing_sections = sorted(required_sections - sections)
-    if missing_sections:
-        errors.append(f"缺少正文章节：{', '.join(missing_sections)}")
-    if tier == "lite" and sections & (FULL_SECTIONS - LITE_SECTIONS):
-        warnings.append("lite 档案包含完整档案章节；如为有意深度建档，请改为 full")
-    if tier == "full" and isinstance(closeness, int) and closeness < 4:
-        warnings.append("亲密度低于 4 的 full 档案需要用户明确要求完整建档")
+    headings, section_map = extract_h2_sections(body)
+    for heading, count in Counter(headings).items():
+        if count > 1:
+            errors.append(f"重复正文章节：{heading}")
+    if headings != GOLDEN6_ORDER:
+        missing_sections = [s for s in GOLDEN6_ORDER if s not in headings]
+        extra_sections = [s for s in headings if s not in GOLDEN6_ORDER]
+        if missing_sections:
+            errors.append(f"缺少黄金6栏章节：{', '.join(missing_sections)}")
+        if extra_sections:
+            errors.append(f"存在非黄金6栏二级章节：{', '.join(extra_sections)}")
+        if not missing_sections and not extra_sections:
+            errors.append("黄金6栏章节顺序不正确")
 
-    if "系统建议（不写成事实）" not in body:
-        warnings.append("建议保留“系统建议（不写成事实）”字段，防止建议混入人物事实")
-    errors.extend(validate_followup_semantics(body))
+    rel_section = section_map.get("关系与商业现状", "")
+    if "AI猜的" not in rel_section:
+        warnings.append("建议在“关系与商业现状”保留“AI猜的”候选提示槽位，防止推测混入人物事实")
+
+    errors.extend(validate_quote_verification(section_map.get("关键原话库", "")))
+    errors.extend(validate_followup_semantics(section_map.get("善意人情与待办承诺", "")))
 
     return Result(path, person_id, sorted(set(errors)), sorted(set(warnings)))
 
@@ -268,49 +325,100 @@ def render_text(results: list[Result]) -> None:
     print(f"RESULT {passed} passed, {len(results) - passed} failed")
 
 
-def profile_text(*, person_id: str, tier: str = "lite", closeness: str = "null") -> str:
-    extra = ""
-    if tier == "full":
-        extra = "\n## 我的期待\n\n- 待确认\n\n## 素材库\n\n- 待确认\n\n## 关系里程碑\n\n- 待确认\n"
+def profile_text(
+    *,
+    person_id: str,
+    closeness: str = "null",
+    commercial_status: str = "待确认",
+    commercial_source: str | None = None,
+    next_followup: str = "null",
+    numbered_headings: bool = False,
+) -> str:
     closeness_source = "user_fact" if closeness != "null" else "unknown"
+    if commercial_source is None:
+        commercial_source = "unknown" if commercial_status == "待确认" else "user_fact"
+    titles = (
+        [f"{idx}. {name}" for idx, name in enumerate(GOLDEN6_ORDER, 1)]
+        if numbered_headings
+        else GOLDEN6_ORDER
+    )
     return f"""---
 schema_version: {SCHEMA}
 person_id: {person_id}
 姓名: 测试人物
 身份标识: 测试身份
 身份标识来源: user_fact
-档案级别: {tier}
 圈层: 待确认
 圈层来源: unknown
 亲密度: {closeness}
 亲密度来源: {closeness_source}
+商业跟进状态: {commercial_status}
+商业跟进状态来源: {commercial_source}
 关系阶段: 认识
 关系阶段来源: system_rule_new_contact
-最近更新: 2026-07-24
+下次跟进日: {next_followup}
+语音识别变体: ["测试别名"]
+最近更新: 2026-12-17
 ---
 
 # 测试人物 · 测试身份
 
-## 基本信息
+## {titles[0]}
 
-- 测试
+- 常用称呼／别名：测试别名
+- 机构／角色与背景：测试身份
 
-## 当前状态
+## {titles[1]}
 
-- 系统建议（不写成事实）：无
+- 当前关系概括：刚认识
+- 历史成交与合作事实：暂无
+- 当前商机或合作推进：暂无
+- 关系意向：暂无
+- 我的感受观察：暂无
+- AI猜的（候选提示，绝不写成确定事实）：无
 
-## 互动时间线
+## {titles[2]}
 
-- 测试
+### TA 在乎的事与相处边界
 
-## 当前需求
+- TA 真正在乎的人或事：待确认
+- 相处偏好与边界：待确认
+
+### 当前需求记录
 
 - 状态：unknown
+- 需求原文或转述：待确认
+- 内容归属：客观发生的事
 
-## 待跟进
+## {titles[3]}
+
+- 暂无已核验原话。
+
+## {titles[4]}
+
+### 2026-12-17 · 初次线下交流
+
+- 发生了什么（客观发生的事）：线下交流 30 分钟
+- 内容归属：客观发生的事
+- 说话人核验：user_direct
+- 日期原文：今天
+- 日期换算：2026-12-17
+- 日期来源：system_computed
+- 来源记录：对话直接输入
+- 幂等键：{person_id[-8:]}_20261217_初次线下交流
+
+## {titles[5]}
+
+### 善意人情记录
+
+- 暂无记录
+
+### 待办承诺与下次跟进
 
 - 状态：unknown
-{extra}"""
+- 承诺原文：暂无明确行动承诺
+- 到期日：null
+"""
 
 
 def self_test() -> int:
@@ -321,47 +429,132 @@ def self_test() -> int:
 
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        valid_id = "person_20260724_ab12cd34"
+
+        valid_id = "person_20261217_ab12cd34"
         valid = root / "测试人物--测试身份--ab12cd34.md"
         valid.write_text(profile_text(person_id=valid_id), encoding="utf-8")
         result = validate_file(valid)
-        check("valid lite profile", result.valid, str(result.errors))
+        check("valid default golden6 profile (商业跟进状态=待确认)", result.valid, str(result.errors))
 
-        full_id = "person_20260724_ef56gh78"
-        full = root / "测试人物--测试身份--ef56gh78.md"
-        full.write_text(profile_text(person_id=full_id, tier="full", closeness="4"), encoding="utf-8")
-        result = validate_file(full)
-        check("valid full profile", result.valid, str(result.errors))
+        numbered_id = "person_20261217_ef56gh78"
+        numbered = root / "测试人物--测试身份--ef56gh78.md"
+        numbered.write_text(
+            profile_text(
+                person_id=numbered_id,
+                closeness="4",
+                commercial_status="在谈商机A",
+                next_followup="2026-12-24",
+                numbered_headings=True,
+            ),
+            encoding="utf-8",
+        )
+        result = validate_file(numbered)
+        check("valid numbered golden6 profile with confirmed deal A", result.valid, str(result.errors))
 
-        bad_source_id = "person_20260724_ij90kl12"
+        bad_comm_id = "person_20261217_cm11cm22"
+        bad_comm = root / "测试人物--测试身份--cm11cm22.md"
+        bad_comm.write_text(
+            profile_text(
+                person_id=bad_comm_id,
+                commercial_status="无商业需求",
+                commercial_source="unknown",
+            ),
+            encoding="utf-8",
+        )
+        result = validate_file(bad_comm)
+        check(
+            "reject unconfirmed commercial status guess",
+            any("商业跟进状态" in item and "user_fact" in item for item in result.errors),
+            str(result.errors),
+        )
+
+        bad_comm_val_id = "person_20261217_cm33cm44"
+        bad_comm_val = root / "测试人物--测试身份--cm33cm44.md"
+        bad_comm_val.write_text(
+            profile_text(
+                person_id=bad_comm_val_id,
+                commercial_status="已成交老客+在谈商机A",
+                commercial_source="user_fact",
+            ),
+            encoding="utf-8",
+        )
+        result = validate_file(bad_comm_val)
+        check(
+            "enforce single-tag 5+1 commercial status enum",
+            any("商业跟进状态必须是" in item for item in result.errors),
+            str(result.errors),
+        )
+
+        bad_source_id = "person_20261217_ij90kl12"
         bad_source = root / "测试人物--测试身份--ij90kl12.md"
         bad_source.write_text(
             profile_text(person_id=bad_source_id).replace("圈层: 待确认", "圈层: 外圈"),
             encoding="utf-8",
         )
         result = validate_file(bad_source)
-        check("reject inferred circle", any("圈层" in item and "user_fact" in item for item in result.errors), str(result.errors))
+        check(
+            "reject inferred circle",
+            any("圈层" in item and "user_fact" in item for item in result.errors),
+            str(result.errors),
+        )
 
-        bad_stage_id = "person_20260724_mn34op56"
+        bad_stage_id = "person_20261217_mn34op56"
         bad_stage = root / "测试人物--测试身份--mn34op56.md"
         bad_stage.write_text(
             profile_text(person_id=bad_stage_id).replace("关系阶段: 认识", "关系阶段: 熟悉"),
             encoding="utf-8",
         )
         result = validate_file(bad_stage)
-        check("reject automatic stage upgrade", any("熟悉及以上" in item for item in result.errors), str(result.errors))
+        check(
+            "reject automatic stage upgrade",
+            any("熟悉及以上" in item for item in result.errors),
+            str(result.errors),
+        )
 
-        desire_id = "person_20260724_qr78st90"
+        desire_id = "person_20261217_qr78st90"
         desire = root / "测试人物--测试身份--qr78st90.md"
         desire.write_text(
             profile_text(person_id=desire_id).replace(
-                "- 状态：unknown\n",
+                "- 状态：unknown\n- 承诺原文：暂无明确行动承诺\n",
                 "- 状态：open\n- 承诺原文：我希望以后每月和她交流一次。\n",
             ),
             encoding="utf-8",
         )
         result = validate_file(desire)
-        check("reject desire as open follow-up", any("关系意向" in item for item in result.errors), str(result.errors))
+        check(
+            "reject desire as open follow-up",
+            any("关系意向" in item for item in result.errors),
+            str(result.errors),
+        )
+
+        unverified_quote_id = "person_20261217_uv12wx34"
+        unverified_quote = root / "测试人物--测试身份--uv12wx34.md"
+        unverified_quote.write_text(
+            profile_text(person_id=unverified_quote_id).replace(
+                "- 暂无已核验原话。",
+                '- 2026-12-17：“这句多人录音没核实是谁说的”（speaker_unverified）',
+            ),
+            encoding="utf-8",
+        )
+        result = validate_file(unverified_quote)
+        check(
+            "reject speaker_unverified quote in 关键原话库",
+            any("speaker_unverified" in item for item in result.errors),
+            str(result.errors),
+        )
+
+        bad_followup_date_id = "person_20261217_yz56ab78"
+        bad_followup_date = root / "测试人物--测试身份--yz56ab78.md"
+        bad_followup_date.write_text(
+            profile_text(person_id=bad_followup_date_id, next_followup="下周三"),
+            encoding="utf-8",
+        )
+        result = validate_file(bad_followup_date)
+        check(
+            "reject non-ISO 下次跟进日",
+            any("下次跟进日" in item for item in result.errors),
+            str(result.errors),
+        )
 
         duplicate = root / "另一个人--测试身份--ab12cd34.md"
         duplicate.write_text(profile_text(person_id=valid_id), encoding="utf-8")

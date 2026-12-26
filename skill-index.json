@@ -2,13 +2,13 @@
   "name": "君一的 AI 协作 Skills",
   "repository": "junyi-skills",
   "entrypoint": "junyi",
-  "version": "1.12.0",
-  "public_release_version": "1.12.0",
+  "version": "1.13.0",
+  "public_release_version": "1.13.0",
   "catalog_scope": "public-release",
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "license": "CC-BY-NC-4.0",
-  "public_skill_count": 25,
-  "official_skill_count": 25,
+  "public_skill_count": 26,
+  "official_skill_count": 26,
   "skills": [
     {
       "name": "junyi",
@@ -198,9 +198,9 @@
       "name": "junyi-relationship-manager",
       "category": "理解自己，形成判断",
       "path": "junyi-relationship-manager",
-      "version": "1.2.0",
-      "maturity": "已发布／新增只读会前回看、善意三门槛与四层互动去重",
-      "role": "基于用户事实安全记录重要的人，支持只读会前回看与本地跟进报告，进阶可双写飞书三表并启用自动提醒"
+      "version": "2.0.0",
+      "maturity": "已发布／升级黄金 6 栏结构、亲密度与商业跟进状态双独立标签、四层内容归属及录音蒸馏自动增量窗口（10 项回归测试通过）",
+      "role": "以黄金 6 栏人物卡记录重要的人，顶层并排管理亲密度与商业跟进状态（新建默认待确认），支持每日录音与会议蒸馏自动增量写入、只读会前回看与飞书三表双写"
     },
     {
       "name": "junyi-ai-weekly-review",
@@ -209,6 +209,14 @@
       "version": "1.0.1",
       "maturity": "已发布／第三期课程学员版转公开，完成重复运行、脱敏与输出校验回归",
       "role": "把你这一周和各个 AI agent 的协作记录，本地抓取、清洗、脱敏并按天蒸馏成《本周记录》与《本周内容素材》；云端模型处理前告知并确认，需要 Node.js"
+    },
+    {
+      "name": "junyi-child-talent-profiler",
+      "category": "理解孩子，支持成长",
+      "path": "junyi-child-talent-profiler",
+      "version": "1.0.0",
+      "maturity": "已发布／脱敏开源标准版（含 12 个发展心理学校准视角与原话防伪校验脚本）",
+      "role": "基于第一性原理与跨期一手原始证据，切断大模型夸神童本能，产出儿童去滤镜天赋评估、一家三口亲子合盘、五年战略预判报告与交互展示页"
     }
   ]
 }

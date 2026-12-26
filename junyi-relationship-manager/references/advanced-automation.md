@@ -53,12 +53,15 @@
 | 圈层 | SingleSelect | 家人/朋友/客户/外圈/待确认 |
 | 关系类别 | Text | 只记录用户事实 |
 | 亲密度 | Number | 1—5；未知留空 |
+| 商业跟进状态 | SingleSelect | 待确认/无商业需求/在谈商机A/在谈商机B/在谈商机C/已成交老客（新建默认待确认） |
+| 商业状态来源 | Text | `unknown` 或 `user_fact` |
 | 关系阶段 | SingleSelect | 认识/熟悉/信任/深度/核心/待确认 |
 | 阶段来源 | Text | `user_fact` 或允许的系统规则 |
 | 当前需求 | Text | 当前 active/paused 需求摘要 |
 | 需求状态 | SingleSelect | active/paused/closed/unknown |
 | 能提供的资源 | Text | 只记录明确表达 |
 | 生日原文 | Text | 允许没有年份 |
+| 下次跟进日 | Date | 与本地第 6 栏最早 open 承诺到期日同步；无确定日期留空 |
 | 最近互动时间 | Date | 从互动表同步 |
 | 本地档案相对路径 | Text | 不写用户主目录绝对路径 |
 | 最近更新 | DateTime | 系统计算 |

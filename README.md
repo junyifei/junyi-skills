@@ -12,12 +12,12 @@
 > 完整背景与在线介绍：[junyiainative.com/skills.html](https://junyiainative.com/skills.html)
 
 [![Release](https://img.shields.io/github/v/release/junyifei/junyi-skills?style=flat-square&label=release)](https://github.com/junyifei/junyi-skills/releases)
-[![Practical Skills](https://img.shields.io/badge/practical_skills-24-2563EB.svg?style=flat-square)](skill-index.json)
+[![Practical Skills](https://img.shields.io/badge/practical_skills-25-2563EB.svg?style=flat-square)](skill-index.json)
 [![License](https://img.shields.io/badge/license-CC_BY--NC_4.0-16A34A.svg?style=flat-square)](LICENSE)
 
-当前公开版：**1.12.0** · 正式入口与 Skills：**25 个**（干活的实用 Skill 24 个 + 「君一 Skills 导航」1 个）
+当前公开版：**1.13.0** · 正式入口与 Skills：**26 个**（干活的实用 Skill 25 个 + 「君一 Skills 导航」1 个）
 
-[四大免预建配置王牌](#四大免预建配置王牌最推荐先试这-4-个) · [直观效果对比](#直观效果对比纯合成脱敏示例) · [30 秒安装试跑](#30-秒安装试跑) · [全部 24 个实用 Skills 目录](#全部-24-个实用-skills-按用途分类) · [许可与共创](#原创许可与作者)
+[四大免预建配置王牌](#四大免预建配置王牌最推荐先试这-4-个) · [直观效果对比](#直观效果对比纯合成脱敏示例) · [30 秒安装试跑](#30-秒安装试跑) · [全部 25 个实用 Skills 目录](#全部-24-个实用-skills-按用途分类) · [许可与共创](#原创许可与作者)
 
 ---
 
@@ -91,9 +91,9 @@ npx -y skills add junyifei/junyi-skills -g --all
 
 ---
 
-## 全部 24 个实用 Skills 按用途分类
+## 全部 25 个实用 Skills 按用途分类
 
-不知道从哪里开始时，调用总导航 [`junyi`](junyi/SKILL.md)（`$junyi`），它只挑选当前最需要的一个 Skill 或最短路径，不会把 24 个实用 Skill 全部运行一遍。完整输入输出对照见[全部 24 个 Skill 用户目录](guide/SKILL-CATALOG.md)，机器可读索引见 [`skill-index.json`](skill-index.json)。
+不知道从哪里开始时，调用总导航 [`junyi`](junyi/SKILL.md)（`$junyi`），它只挑选当前最需要的一个 Skill 或最短路径，不会把 25 个实用 Skill 全部运行一遍。完整输入输出对照见[全部 25 个 Skill 用户目录](guide/SKILL-CATALOG.md)，机器可读索引见 [`skill-index.json`](skill-index.json)。
 
 ### ① 信息与经验蒸馏（4 个）
 
@@ -125,12 +125,13 @@ npx -y skills add junyifei/junyi-skills -g --all
 | 已有方案、定价或文稿，明确希望有人挑刺、揭穿自欺 | [`junyi-po-leng-shui`](junyi-po-leng-shui/SKILL.md) | 显式触发的反谄媚审查：最致命漏洞、事实硬伤与偏好问题分堆 |
 | 想用心记住每一个重要的人与承诺，见面之前快速回看 | [`junyi-relationship-manager`](junyi-relationship-manager/SKILL.md) | 支持同名消歧的本地人物档案、只读会前回看、承诺提醒与资源撮合；进阶可接飞书三表 |
 
-### ④ 孩子成长与家庭支持（家庭成长 Agent 子系统 · 9 个）
+### ④ 孩子成长与家庭支持（家庭成长 Agent 子系统 · 10 个）
 
 这套子系统持续服务同一个家庭：陪伴、沟通与最终教育判断始终由父母完成，不做医学或心理诊断，也不把孩子当作内容素材。
 
 | 什么时候使用 | 最短路径 | 会得到什么 |
 |---|---|---|
+| 攒了孩子的日常录音、测评原单与老师反馈，想做一次去父母滤镜的天赋评估与亲子合盘 | [`junyi-child-talent-profiler`](junyi-child-talent-profiler/SKILL.md) | 净值减法剥离大人脚手架、加德纳八维×盖洛普五线索 4 圈星图、一家三口合盘、五年预判与原话防伪核查脚本 |
 | 只想记录并理解孩子的一个真实日常片段 | [`junyi-growth-spark-recorder`](junyi-growth-spark-recorder/SKILL.md) | 事实记录、发展观察与家长思维模型复盘（分析与保存分开授权） |
 | 第一次让家庭成长 Agent 系统了解 0–12 岁孩子 | [`junyi-child-annual-intake`](junyi-child-annual-intake/SKILL.md) → 按月龄进入 [`junyi-infant-annual-plan`](junyi-infant-annual-plan/SKILL.md) / [`junyi-preschool-annual-plan`](junyi-preschool-annual-plan/SKILL.md) / [`junyi-school-age-annual-plan`](junyi-school-age-annual-plan/SKILL.md) 之一 | `intake.json`、证据地图和可追溯的全年成长底座 |
 | 已有全年底座，要更新未来 90 天行动指南 | [`junyi-child-quarterly-intake`](junyi-child-quarterly-intake/SKILL.md) → 按月龄进入 [`junyi-infant-quarterly-plan`](junyi-infant-quarterly-plan/SKILL.md) / [`junyi-preschool-quarterly-plan`](junyi-preschool-quarterly-plan/SKILL.md) / [`junyi-school-age-quarterly-plan`](junyi-school-age-quarterly-plan/SKILL.md) 之一 | 本季近况校验与低负担、家长可执行的季度行动计划 |
